@@ -5,7 +5,7 @@ import subprocess
 import sys
 import tokenize
 from pathlib import Path
-from typing import Iterable, List, NamedTuple, Optional, Sequence, Tuple
+from typing import Iterable, List, NamedTuple, Optional, Sequence, Set, Tuple
 
 ROOT = Path(__file__).resolve().parent
 
@@ -23,7 +23,11 @@ NON_CODE_TOKENS = (
 )
 
 LINK = re.compile(r"https?://")
-LICENSE = re.compile(r"copyright|licen[cs]e|SPDX-License-Identifier", re.IGNORECASE)
+LICENSE = re.compile(
+    r"\bcopyright\b|\u00a9|\bSPDX-License-Identifier:|\blicensed under\b"
+    r"|\bunder the [\w .-]+ licen[cs]e\b|\bpermission is hereby granted\b",
+    re.IGNORECASE,
+)
 
 PYTHON_DIRECTIVES = [
     re.compile(pattern)
@@ -53,6 +57,15 @@ SCRIPT_DIRECTIVES = [
 ]
 
 REFERENCE_DIRECTIVE = re.compile(r"///\s*<reference\s.*/>")
+DECORATORS = r"\s*(@\w+(\([^)]*\))?\s*)*"
+INLINE_EXPORT = re.compile(DECORATORS + r"export\b")
+NON_PUBLIC_MEMBER = re.compile(DECORATORS + r"((private|protected)\b|#)")
+DECLARATION = re.compile(
+    DECORATORS + r"(declare\s+)?(abstract\s+)?(async\s+)?"
+    r"(function\s*\*?|class|interface|type|enum|const|let|var)\s+([\w$]+)"
+)
+EXPORT_LIST = re.compile(r"\bexport\s+(type\s+)?\{([^}]*)\}(?!\s*from\b)")
+EXPORT_DEFAULT_NAME = re.compile(r"\bexport\s+default\s+([\w$]+)\s*(;|$)", re.MULTILINE)
 EXPORTED_CONTAINER = re.compile(
     r"\bexport\s+(default\s+)?((abstract|declare)\s+)*(class|interface|type|enum)\b"
 )
@@ -205,6 +218,7 @@ def check_python(path: str, source: str) -> List[Violation]:
 
 
 REGEX_PRECEDERS = set("(,=:[!&|?{};+-*%<>~^")
+CONTROL_KEYWORDS = {"if", "while", "for", "with"}
 REGEX_KEYWORDS = {
     "return",
     "typeof",
@@ -227,6 +241,7 @@ def script_comments(source: str) -> List[ScriptComment]:
     comments: List[ScriptComment] = []
     pending: List[Tuple[int, int, str, bool, bool, bool]] = []
     braces: List[bool] = []
+    parens: List[bool] = []
     templates: List[int] = []
     statement = ""
     last_significant = ""
@@ -367,6 +382,13 @@ def script_comments(source: str) -> List[ScriptComment]:
             statement = ""
         else:
             statement += char
+        if char == "(":
+            parens.append(last_word in CONTROL_KEYWORDS)
+        elif char == ")" and parens and parens.pop():
+            last_word = ""
+            last_significant = ";"
+            index += 1
+            continue
         if char.isalnum() or char in "_$":
             word_end = index
             while word_end < length and (source[word_end].isalnum() or source[word_end] in "_$"):
@@ -384,7 +406,24 @@ def script_comments(source: str) -> List[ScriptComment]:
     return comments
 
 
-def script_comment_allowed(comment: ScriptComment, license_header: bool) -> bool:
+def exported_names(source: str, comments: Sequence[ScriptComment]) -> Set[str]:
+    code = source
+    for comment in comments:
+        code = code.replace(comment.text, " ", 1)
+    names = {match.group(1) for match in EXPORT_DEFAULT_NAME.finditer(code)}
+    for match in EXPORT_LIST.finditer(code):
+        for item in match.group(2).split(","):
+            words = item.split()
+            if words and words[0] == "type":
+                words = words[1:]
+            if words:
+                names.add(words[0])
+    return names
+
+
+def script_comment_allowed(
+    comment: ScriptComment, license_header: bool, exported: Set[str]
+) -> bool:
     text = comment.text
     if comment.leading and license_header:
         return True
@@ -394,17 +433,20 @@ def script_comment_allowed(comment: ScriptComment, license_header: bool) -> bool
     body = body.strip().lstrip("*").strip()
     if any(pattern.fullmatch(body) for pattern in SCRIPT_DIRECTIVES):
         return True
-    if text.startswith("/**") and comment.block:
-        if re.match(r"\s*(@\w+(\([^)]*\))?\s*)*export\b", comment.next_code):
-            return True
-        if comment.in_exported_container:
-            return True
-    return False
+    if not (text.startswith("/**") and comment.block):
+        return False
+    if INLINE_EXPORT.match(comment.next_code):
+        return True
+    declaration = DECLARATION.match(comment.next_code)
+    if declaration and declaration.group(7) in exported:
+        return True
+    return comment.in_exported_container and not NON_PUBLIC_MEMBER.match(comment.next_code)
 
 
 def check_script(path: str, source: str) -> List[Violation]:
     comments = script_comments(source)
     license_header = any(LICENSE.search(comment.text) for comment in comments if comment.leading)
+    exported = exported_names(source, comments)
 
     blocks: List[List[ScriptComment]] = []
     for comment in comments:
@@ -425,7 +467,7 @@ def check_script(path: str, source: str) -> List[Violation]:
     for block in blocks:
         linked = any(LINK.search(comment.text) for comment in block)
         for comment in block:
-            if linked or script_comment_allowed(comment, license_header):
+            if linked or script_comment_allowed(comment, license_header, exported):
                 continue
             first = comment.text.strip().splitlines()[0][:60]
             violations.append(Violation(path, comment.line, f"comment: {first}"))
