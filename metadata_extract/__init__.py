@@ -17,7 +17,6 @@ from metadata_extract.registry import MEDIA_TYPE_EXTRACTORS
 
 logger = logging.getLogger("MediaOrganizer")
 
-# Backward-compatible alias for tests that patch platform behavior.
 _best_creation_timestamp = best_creation_timestamp
 
 

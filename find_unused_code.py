@@ -36,7 +36,6 @@ def run_vulture(min_confidence=60, exclude=None):
             if not line:
                 continue
                 
-            # Parse Vulture output format: file.py:line: unused X 'name' (confidence%)
             parts = line.split(": ", 1)
             if len(parts) != 2:
                 continue
@@ -48,7 +47,6 @@ def run_vulture(min_confidence=60, exclude=None):
                 
             filename, line_num = file_parts
             
-            # Extract confidence level
             confidence = 0
             if "confidence" in message:
                 confidence_str = message.split("(")[1].split("%")[0]
@@ -57,7 +55,6 @@ def run_vulture(min_confidence=60, exclude=None):
                 except ValueError:
                     pass
             
-            # Extract type and name
             type_name = None
             name = None
             
@@ -111,7 +108,6 @@ def generate_report(unused_code, output_file=None):
         print("No unused code found.")
         return
     
-    # Group by file
     by_file = {}
     for item in unused_code:
         filename = item["file"]
@@ -119,11 +115,9 @@ def generate_report(unused_code, output_file=None):
             by_file[filename] = []
         by_file[filename].append(item)
     
-    # Sort by confidence level (highest first)
     for filename, items in by_file.items():
         by_file[filename] = sorted(items, key=lambda x: x["confidence"], reverse=True)
     
-    # Generate report
     report = []
     report.append("# Unused Code Report")
     report.append(f"Generated on: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
@@ -131,7 +125,6 @@ def generate_report(unused_code, output_file=None):
     report.append("## Summary")
     report.append("")
     
-    # Count by type
     type_counts = {}
     for item in unused_code:
         type_name = item["type"]
@@ -143,7 +136,6 @@ def generate_report(unused_code, output_file=None):
     report.append("")
     report.append("## Details")
     
-    # Add details by file
     for filename, items in sorted(by_file.items()):
         report.append("")
         report.append(f"### {filename}")
@@ -163,7 +155,6 @@ def generate_report(unused_code, output_file=None):
     else:
         print(report_text)
     
-    # Also save as JSON for programmatic use
     if output_file:
         json_file = output_file.replace(".md", ".json")
         with open(json_file, "w") as f:
@@ -176,7 +167,6 @@ def main():
     exclude = ["venv", "__pycache__", ".git"]
     output_file = "unused_code_report.md"
     
-    # Parse command line arguments
     if len(sys.argv) > 1:
         min_confidence = int(sys.argv[1])
     

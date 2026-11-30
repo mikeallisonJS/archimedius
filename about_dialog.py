@@ -13,22 +13,15 @@ class AboutDialog:
     """Dialog window showing information about the Archimedius application."""
     
     def __init__(self, parent):
-        """Initialize the About dialog.
-        
-        Args:
-            parent: The parent window
-        """
-        # Create a new top-level window
         self.window = tk.Toplevel(parent)
         self.window.title(f"About {defaults.APP_NAME}")
         self.window.geometry(defaults.DEFAULT_WINDOW_SIZES.get("about_dialog", "500x375"))
         self.window.minsize(500, 375)
         self.window.maxsize(500, 375)
-        self.window.resizable(False, False)  # Disable resizing
-        self.window.transient(parent)  # Make it a modal dialog
-        self.window.grab_set()  # Make it modal
+        self.window.resizable(False, False)
+        self.window.transient(parent)
+        self.window.grab_set()
         
-        # Center the window
         self.window.update_idletasks()
         width = 500
         height = 375
@@ -36,11 +29,9 @@ class AboutDialog:
         y = (self.window.winfo_screenheight() // 2) - (height // 2)
         self.window.geometry(f"{width}x{height}+{x}+{y}")
         
-        # Create a frame for the content
         content_frame = ttk.Frame(self.window, padding=20)
         content_frame.pack(fill=tk.BOTH, expand=True)
         
-        # Application name
         app_name_label = ttk.Label(
             content_frame, 
             text=defaults.APP_NAME, 
@@ -48,7 +39,6 @@ class AboutDialog:
         )
         app_name_label.pack(pady=(0, 5))
         
-        # Version
         version_label = ttk.Label(
             content_frame, 
             text=f"Version {defaults.APP_VERSION}",
@@ -56,7 +46,6 @@ class AboutDialog:
         )
         version_label.pack(pady=(0, 20))
         
-        # Description
         description_text = (
             f"{defaults.APP_NAME} is a tool to organize media files based on their metadata. "
             "It can organize audio, video, image, and eBook files into a structured directory "
@@ -70,7 +59,6 @@ class AboutDialog:
         )
         description_label.pack(pady=(0, 20))
         
-        # Credits
         credits_label = ttk.Label(
             content_frame, 
             text=f"Created by {defaults.APP_AUTHOR}",
@@ -78,7 +66,6 @@ class AboutDialog:
         )
         credits_label.pack(pady=(20, 5))
         
-        # Copyright
         copyright_label = ttk.Label(
             content_frame, 
             text="© 2025 Mike Allison - MIT License",
@@ -86,11 +73,9 @@ class AboutDialog:
         )
         copyright_label.pack(pady=(0, 10))
         
-        # Contact information frame
         contact_frame = ttk.Frame(content_frame)
         contact_frame.pack(pady=(0, 20))
         
-        # Website link
         website_frame = ttk.Frame(contact_frame)
         website_frame.pack(fill=tk.X, pady=2)
         
@@ -113,7 +98,6 @@ class AboutDialog:
         website_link.pack(side=tk.LEFT)
         website_link.bind("<Button-1>", lambda e: webbrowser.open(defaults.APP_WEBSITE))
         
-        # Close button
         close_button = ttk.Button(
             content_frame, 
             text="Close", 
@@ -121,11 +105,8 @@ class AboutDialog:
         )
         close_button.pack(pady=(10, 0))
         
-        # Set focus to the close button
         close_button.focus_set()
         
-        # Bind Escape key to close the dialog
         self.window.bind("<Escape>", lambda e: self.window.destroy())
         
-        # Make the dialog modal
         parent.wait_window(self.window) 

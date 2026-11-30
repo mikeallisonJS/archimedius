@@ -8,12 +8,10 @@ from pathlib import Path
 
 from ttkbootstrap import Window
 
-# Import application modules
 import defaults
 from archimedius_gui import ArchimediusGUI
 from settings import configure_logging, load_settings
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
@@ -21,7 +19,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger("Archimedius")
 
-# Set PyPDF logger to ERROR level to suppress warnings
 logging.getLogger("pypdf").setLevel(logging.ERROR)
 
 

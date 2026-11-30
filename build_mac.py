@@ -1,5 +1,5 @@
 from setuptools import setup
-import defaults  # Import the defaults module to get version information
+import defaults
 
 APP = ['main.py']
 DATA_FILES = []
@@ -16,11 +16,11 @@ OPTIONS = {
         'CFBundleVersion': defaults.APP_VERSION,
         'CFBundleShortVersionString': defaults.APP_VERSION,
         'NSHumanReadableCopyright': f'© 2025 {defaults.APP_AUTHOR}',
-        'LSUIElement': False,  # Show in Dock
-        'LSBackgroundOnly': False,  # Not a background-only app
-        'CFBundleDocumentTypes': [],  # No document types
-        'NSHighResolutionCapable': True,  # Enable Retina display support
-        'NSRequiresAquaSystemAppearance': False  # Support Dark Mode
+        'LSUIElement': False,
+        'LSBackgroundOnly': False,
+        'CFBundleDocumentTypes': [],
+        'NSHighResolutionCapable': True,
+        'NSRequiresAquaSystemAppearance': False
     }
 }
 

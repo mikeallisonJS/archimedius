@@ -35,5 +35,4 @@ def test_stop_sets_stop_requested_flag():
     state.stop()
 
     assert state.stop_requested is True
-    # stop() only requests a stop; the run loop owns clearing is_running.
     assert state.is_running is True

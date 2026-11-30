@@ -11,7 +11,6 @@ introspection: ``collect_settings_from_gui`` delegates to each panel's
 import os
 import sys
 
-# Ensure project root is on sys.path so imports resolve
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from settings import (  # noqa: E402
@@ -22,8 +21,6 @@ from settings import (  # noqa: E402
     sync_gui_from_settings,
 )
 
-# Fields owned by the panels / directory entries that survive a UI round-trip.
-# ``window_geometry`` is excluded because it reflects the live (withdrawn) root.
 PANEL_FIELDS = (
     "source_dir",
     "output_dir",
@@ -41,11 +38,7 @@ PANEL_FIELDS = (
 )
 
 
-# The ``gui`` fixture is provided by tests/conftest.py.
-
-
 def _custom_settings() -> Settings:
-    """A Settings instance with non-default, internally consistent values."""
     return Settings(
         source_dir=os.path.join("data", "in"),
         output_dir=os.path.join("data", "out"),
@@ -79,7 +72,6 @@ def _custom_settings() -> Settings:
 
 
 def _apply_to_gui(gui, settings: Settings) -> None:
-    """Push *settings* into the GUI exactly as ``_load_settings`` would."""
     sync_gui_from_settings(gui, settings)
     gui._apply_settings_to_widgets(settings)
 
@@ -116,8 +108,6 @@ def test_preferences_apply_settings_consumes_argument(gui):
     panel = gui.preferences_panel
     target = _custom_settings()
 
-    # Make the committed app state deliberately disagree with *target* so a
-    # regression to "ignore the argument and read from app" would be caught.
     gui.dark_mode = not target.dark_mode
     gui.show_full_paths = not target.show_full_paths
     gui.collision_policy = "skip"
@@ -149,11 +139,9 @@ def test_collect_does_not_depend_on_mirrored_widget_refs(gui):
     original = _custom_settings()
     _apply_to_gui(gui, original)
 
-    # The old state-bag mirrors should no longer exist on the app shell.
     for attr in ("template_vars", "extension_vars", "exclude_unknown_vars"):
         assert not hasattr(gui, attr), attr
 
-    # Collection still succeeds purely via the panel interfaces.
     collected = collect_settings_from_gui(gui)
     assert collected.templates == original.templates
     assert collected.extension_selections == original.extension_selections

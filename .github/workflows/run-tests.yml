@@ -46,6 +46,9 @@ jobs:
           # exit-zero treats all errors as warnings
           flake8 . --count --exit-zero --max-complexity=10 --max-line-length=100 --statistics
 
+      - name: Check comments
+        run: python check_comments.py
+
       - name: Test with pytest
         run: |
           # Create a simple test if none exist

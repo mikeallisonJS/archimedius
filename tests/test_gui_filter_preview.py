@@ -9,14 +9,8 @@ tree without requiring a full re-analysis.
 import os
 import sys
 
-# Ensure project root is on sys.path so imports resolve
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-
-# The ``gui`` fixture is provided by tests/conftest.py.
-
-
-# ── sample preview data covering multiple media types ──────────────────
 
 SAMPLE_PREVIEW_DATA = [
     ("song.mp3", "2024/Rock/song.mp3", "/src/song.mp3"),
@@ -29,7 +23,6 @@ SAMPLE_PREVIEW_DATA = [
 
 
 def _tree_paths(gui_app):
-    """Return a list of full_path values currently shown in the preview tree."""
     preview = gui_app.preview_panel
     return [
         preview.preview_files[iid]["full_path"]
@@ -38,11 +31,7 @@ def _tree_paths(gui_app):
 
 
 def _ext_vars(gui_app, media_type):
-    """Return the extension BooleanVars for *media_type* from the filter panel."""
     return gui_app.extension_filter_panel.extension_vars[media_type]
-
-
-# ── tests ──────────────────────────────────────────────────────────────
 
 
 class TestFilterPreview:

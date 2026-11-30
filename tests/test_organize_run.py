@@ -72,9 +72,6 @@ def write_files(source: Path, *names: str) -> list[Path]:
     return paths
 
 
-# --- request shape -----------------------------------------------------------
-
-
 def test_request_without_selected_paths_is_a_source_scan_run(tmp_path: Path):
     assert make_request(tmp_path).is_selection_run is False
 
@@ -90,9 +87,6 @@ def test_request_with_empty_selected_paths_is_still_a_selection_run(tmp_path: Pa
 
 def test_request_defaults_to_the_default_collision_policy(tmp_path: Path):
     assert make_request(tmp_path).collision_policy == defaults.DEFAULT_SETTINGS["collision_policy"]
-
-
-# --- validation --------------------------------------------------------------
 
 
 def test_validate_requires_source_directory(tmp_path: Path):
@@ -150,9 +144,6 @@ def test_notice_is_a_run_error_so_callers_can_catch_one_type(tmp_path: Path):
     assert issubclass(OrganizeRunNotice, OrganizeRunError)
 
 
-# --- output directory --------------------------------------------------------
-
-
 def test_prepare_destination_root_creates_missing_directory(tmp_path: Path):
     output = tmp_path / "output" / "nested"
     prepare_destination_root(make_request(tmp_path, destination_dir=str(output)))
@@ -165,9 +156,6 @@ def test_prepare_destination_root_raises_run_error_when_creation_fails(tmp_path:
     request = make_request(tmp_path, destination_dir=str(blocker / "output"))
     with pytest.raises(OrganizeRunError, match="Failed to create output directory"):
         prepare_destination_root(request)
-
-
-# --- planning ----------------------------------------------------------------
 
 
 def test_build_plans_scans_the_source_for_a_source_scan_run(tmp_path: Path):
@@ -191,9 +179,6 @@ def test_build_plans_uses_only_the_selected_paths_for_a_selection_run(tmp_path: 
 
     assert result.total_count == 1
     assert [plan.source_path.name for plan in result.plans] == ["a.mp3"]
-
-
-# --- execution ---------------------------------------------------------------
 
 
 def test_run_organize_copies_every_scanned_file(tmp_path: Path):
