@@ -16,9 +16,6 @@ import defaults
 from organize_run import OrganizeRequest, OrganizeRunResult
 
 
-# The ``gui`` fixture is provided by tests/conftest.py.
-
-
 @pytest.fixture()
 def wired(gui, tmp_path, monkeypatch):
     """A GUI pointed at real directories, with runs and settings saves intercepted."""

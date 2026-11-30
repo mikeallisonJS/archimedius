@@ -268,7 +268,6 @@ class PreferencesPanel:
         )
 
     def _sync_extension_texts(self, supported_extensions: dict[str, list[str]]) -> None:
-        """Refresh the editable extension text boxes from *supported_extensions*."""
         for media_type, text_widget in self.pref_extension_texts.items():
             if media_type in supported_extensions:
                 text_widget.delete("1.0", tk.END)

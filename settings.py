@@ -31,7 +31,6 @@ def _default_supported_extensions() -> dict[str, list[str]]:
 def _default_extension_selections(
     supported: Mapping[str, list[str]] | None = None,
 ) -> dict[str, dict[str, bool]]:
-    """All extensions selected by default."""
     supported = supported or _default_supported_extensions()
     return {
         media_type: {ext: True for ext in supported.get(media_type, [])}

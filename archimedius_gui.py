@@ -13,7 +13,6 @@ from tkinter import filedialog, messagebox, ttk
 from pathlib import Path
 from ttkbootstrap import Style
 
-# Import application modules
 import defaults
 from settings import (
     MEDIA_TYPES,
@@ -47,7 +46,6 @@ from gui.preview_panel import PreviewPanel
 from gui.template_panel import TemplatePanel
 from help_dialog import HelpDialog
 
-# Configure logging
 logger = logging.getLogger("Archimedius")
 
 
@@ -55,44 +53,33 @@ class ArchimediusGUI:
     """GUI for the Archimedius application."""
     
     def __init__(self, root):
-        """Initialize the GUI."""
         self.root = root
         self.root.title(defaults.APP_NAME)
-        self.root.geometry(defaults.DEFAULT_WINDOW_SIZES["main_window"])  # Increase default height
-        self.root.minsize(800, 800)    # Ensure minimum size
+        self.root.geometry(defaults.DEFAULT_WINDOW_SIZES["main_window"])
+        self.root.minsize(800, 800)
         
-        # Run-only state for the current organize/preview run
         self.run_state = RunState()
 
-        # Settings model (extensions and persisted prefs)
         self.settings = default_settings()
         sync_gui_from_settings(self, self.settings)
         self.style = Style()
         
-        # Config file path
         self.config_file = settings_path()
         
-        # Create the main frame
         self.main_frame = ttk.Frame(self.root, padding=10)
         self.main_frame.pack(fill=tk.BOTH, expand=True)
         
-        # Create the menubar
         self._create_menu()
         
-        # Create the widgets
         self._create_widgets()
         self.apply_theme(self.dark_mode)
         
-        # Create log window
         self.log_window = LogWindow(self.root, logger)
         
-        # Load saved settings
         self._load_settings()
         
-        # Set up window close handler
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
         
-        # Log startup
         logger.info("Archimedius started")
 
     @property
@@ -119,7 +106,6 @@ class ArchimediusGUI:
         try:
             self.style.theme_use(theme_name)
 
-            # tk.Menu is not a ttk widget; keep it consistently light.
             menu_colors = {
                 "bg": "#f5f5f5",
                 "fg": "#1a1a1a",
@@ -147,11 +133,9 @@ class ArchimediusGUI:
             logger.warning("Failed to apply Sun-Valley theme: %s", e)
 
     def _create_menu(self):
-        """Create the application menu."""
         self.menubar = tk.Menu(self.root)
         self.root.config(menu=self.menubar)
         
-        # File menu
         self.file_menu = tk.Menu(self.menubar, tearoff=0)
         self.menubar.add_cascade(label="File", menu=self.file_menu)
         self.file_menu.add_command(label="Open Source Directory...", command=self._browse_source)
@@ -162,12 +146,10 @@ class ArchimediusGUI:
         self.file_menu.add_separator()
         self.file_menu.add_command(label="Exit", command=self._on_close)
         
-        # Tools menu
         self.tools_menu = tk.Menu(self.menubar, tearoff=0)
         self.menubar.add_cascade(label="Tools", menu=self.tools_menu)
         self.tools_menu.add_command(label="View Logs", command=self._toggle_logs)
         
-        # Help menu
         self.help_menu = tk.Menu(self.menubar, tearoff=0)
         self.menubar.add_cascade(label="Help", menu=self.help_menu)
         self.help_menu.add_command(label="Help Contents", command=self._show_help)
@@ -176,22 +158,12 @@ class ArchimediusGUI:
         self.help_menu.add_command(label="About", command=self._show_about)
 
     def _create_widgets(self):
-        """Create the GUI widgets."""
-        # Create a main container frame with three sections
-        # 1. Bottom section for progress and buttons (fixed height, packed first)
-        # 2. Top section for inputs (fixed height)
-        # 3. Middle section for preview (expandable)
-        
-        # Bottom section - fixed height for progress and buttons
-        # Pack this FIRST to ensure it's always at the bottom and visible
         bottom_frame = ttk.Frame(self.main_frame)
         bottom_frame.pack(fill=tk.X, side=tk.BOTTOM, pady=2)
         
-        # Set a minimum height for the bottom frame to ensure it's always visible
-        bottom_frame.pack_propagate(False)  # Prevent the frame from shrinking
-        bottom_frame.configure(height=150)  # Set minimum height
+        bottom_frame.pack_propagate(False)
+        bottom_frame.configure(height=150)
         
-        # Progress frame
         progress_frame = ttk.LabelFrame(bottom_frame, text="Progress", padding=5)
         progress_frame.pack(fill=tk.X, pady=2)
 
@@ -199,7 +171,6 @@ class ArchimediusGUI:
         self.progress_bar = ttk.Progressbar(progress_frame, variable=self.progress_var, maximum=100)
         self.progress_bar.pack(fill=tk.X, pady=2)
         
-        # Status bar
         status_frame = ttk.Frame(bottom_frame)
         status_frame.pack(fill=tk.X, side=tk.BOTTOM, pady=2)
         
@@ -213,11 +184,9 @@ class ArchimediusGUI:
         file_label = ttk.Label(progress_frame, textvariable=self.file_var)
         file_label.pack(anchor=tk.W)
 
-        # Buttons frame
         buttons_frame = ttk.Frame(bottom_frame)
         buttons_frame.pack(fill=tk.X, pady=3)
 
-        # Replace single button with Copy and Move buttons
         self.copy_button = ttk.Button(
             buttons_frame, text="Copy All", command=lambda: self._start_organization("copy")
         )
@@ -233,15 +202,12 @@ class ArchimediusGUI:
         )
         self.stop_button.pack(side=tk.LEFT, padx=5)
         
-        # Top section frame - directories + tabbed content
         top_frame = ttk.Frame(self.main_frame)
         top_frame.pack(fill=tk.BOTH, expand=True, pady=2, side=tk.TOP)
         
-        # Create a frame to hold both directory selection frames
         directories_frame = ttk.Frame(top_frame)
         directories_frame.pack(fill=tk.X, pady=2)
 
-        # Source directory selection
         self.source_frame = ttk.LabelFrame(directories_frame, text="Source Directory", padding=5)
         self.source_frame.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 5))
         
@@ -251,7 +217,6 @@ class ArchimediusGUI:
         source_button = ttk.Button(self.source_frame, text="Browse...", command=self._browse_source)
         source_button.pack(side=tk.RIGHT)
 
-        # Output directory selection
         self.output_frame = ttk.LabelFrame(directories_frame, text="Output Directory", padding=5)
         self.output_frame.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(5, 0))
 
@@ -261,7 +226,6 @@ class ArchimediusGUI:
         output_button = ttk.Button(self.output_frame, text="Browse...", command=self._browse_output)
         output_button.pack(side=tk.RIGHT)
         
-        # Tabbed content area for filters/templates/preview
         content_tabs = ttk.Notebook(top_frame)
         content_tabs.pack(fill=tk.BOTH, expand=True, pady=2)
 
@@ -289,18 +253,15 @@ class ArchimediusGUI:
         self.preferences_panel.build(preferences_tab)
 
     def _toggle_logs(self):
-        """Toggle the visibility of the log window."""
         if self.log_window.window.winfo_viewable():
             self.log_window.hide()
         else:
             self.log_window.show()
 
     def _create_collision_resolver(self):
-        """Build a prompt-policy resolver backed by the Tk dialog adapter."""
         return PromptCollisionResolver(self._ask_collision_via_dialog)
 
     def _ask_collision_via_dialog(self, plan, destination_path) -> tuple[CollisionAction, bool]:
-        """Tk adapter for the collision prompt port; marshals the dialog onto the UI thread."""
         result: dict[str, tuple[CollisionAction, bool]] = {}
         done = threading.Event()
 
@@ -319,45 +280,34 @@ class ArchimediusGUI:
         return result.get("answer", (defaults.COLLISION_POLICY_SKIP, False))
 
     def _collision_resolver_for_policy(self, collision_policy):
-        """A prompt resolver when the policy asks, otherwise None."""
         if collision_policy == defaults.COLLISION_POLICY_PROMPT:
             return self._create_collision_resolver()
         return None
 
     def _browse_source(self):
-        """Browse for source directory."""
         directory = filedialog.askdirectory(title="Select Source Directory")
         if directory:
             self.source_entry.delete(0, tk.END)
             self.source_entry.insert(0, directory)
-            # Clear preview when source changes
             self._clear_preview()
-            # Auto-save settings if enabled
             if getattr(self, "auto_save_enabled", True):
                 self._save_settings()
-            # Auto-generate preview
             self._auto_generate_preview()
     
     def _browse_output(self):
-        """Browse for output directory."""
         directory = filedialog.askdirectory(title="Select Output Directory")
         if directory:
             self.output_entry.delete(0, tk.END)
             self.output_entry.insert(0, directory)
-            # Clear preview when output changes
             self._clear_preview()
-            # Auto-save settings if enabled
             if getattr(self, "auto_save_enabled", True):
                 self._save_settings()
-            # Auto-generate preview
             self._auto_generate_preview()
             
     def _clear_preview(self):
-        """Clear the preview list and stored preview data."""
         self.preview_panel.clear()
 
     def _update_progress(self, processed, total, current_file):
-        """Update the progress display."""
         if total > 0:
             progress = (processed / total) * 100
             self.progress_var.set(progress)
@@ -367,7 +317,6 @@ class ArchimediusGUI:
             if current_file == "Complete":
                 self.file_var.set("Organization complete!")
             else:
-                # Truncate long paths for display
                 if len(current_file) > 70:
                     display_file = "..." + current_file[-67:]
                 else:
@@ -379,12 +328,9 @@ class ArchimediusGUI:
             self.file_var.set("")
     
     def _generate_preview(self):
-        """Generate a preview of the organization."""
-        # Validate inputs
         source_dir = self.source_entry.get().strip()
         output_dir = self.output_entry.get().strip()
 
-        # Get templates for each media type
         templates = self._get_template_settings()
 
         if not source_dir:
@@ -395,16 +341,13 @@ class ArchimediusGUI:
             messagebox.showerror("Error", "Please provide templates for all media types.")
             return
             
-        # Clear previous preview
         self._clear_preview()
         
-        # Update status to show preview is generating
         self.status_var.set("Finding files...")
         self.file_var.set("Scanning for media files...")
         self.progress_var.set(0)
         self.root.update_idletasks()
         
-        # Start preview generation in a separate thread
         threading.Thread(
             target=self._generate_preview_thread,
             args=(source_dir, output_dir, templates),
@@ -412,14 +355,11 @@ class ArchimediusGUI:
         ).start()
 
     def _generate_preview_thread(self, source_dir, output_dir, templates):
-        """Generate preview in a separate thread to keep UI responsive."""
         try:
             output_root = Path(output_dir) if output_dir else None
 
-            # Get selected extensions
             selected_extensions = self._get_selected_extensions()
             if not selected_extensions:
-                # Update UI in the main thread
                 self.root.after(0, lambda: self._update_preview_status("No file types selected. Please select at least one file type."))
                 return
 
@@ -481,7 +421,6 @@ class ArchimediusGUI:
 
         except Exception as e:
             logger.error(f"Error generating preview: {e}")
-            # Update UI in the main thread
             self.root.after(
                 0,
                 lambda err=e: self._update_preview_status(
@@ -490,88 +429,63 @@ class ArchimediusGUI:
                 ),
             )
         finally:
-            # Reset progress bar
             self.root.after(0, lambda: self.progress_var.set(0))
 
     def _update_preview_results(self, preview_data, count):
-        """Update the preview treeview with results from the preview thread."""
         self.preview_panel.update_results(preview_data, count)
 
     def _display_preview_data(self, preview_data, count):
-        """Populate the preview treeview with the given data and update status."""
         self.preview_panel.display(preview_data, count)
 
     def _filter_preview(self):
-        """Re-filter stored preview data by currently selected extensions and refresh the tree."""
         self.preview_panel.filter_by_selected_extensions()
 
     def _update_preview_status(self, message, error=False):
-        """Update the preview status with a message."""
         self.status_var.set(message)
         if error:
             messagebox.showerror("Error", message)
     
     def _auto_generate_preview(self):
-        """Automatically generate preview if enabled and source directory exists."""
         if self.auto_preview_enabled:
             source_dir = self.source_entry.get().strip()
             if source_dir and os.path.exists(source_dir):
-                # Cancel any pending preview generation
                 if hasattr(self, "_preview_timer"):
                     self.root.after_cancel(self._preview_timer)
-                # Schedule preview generation after a short delay
                 self._preview_timer = self.root.after(500, self._generate_preview)
 
     def _toggle_all_extensions(self, file_type):
-        """Toggle all extensions for a file type."""
         self.extension_filter_panel.toggle_all(file_type)
 
     def _update_extension_selection(self):
-        """Update the 'All' checkboxes based on individual selections."""
         self.extension_filter_panel.update_selection()
 
     def _get_selected_extensions(self):
-        """Get a list of all selected file extensions."""
         return self.extension_filter_panel.get_selected_extensions()
 
     def _get_exclude_unknown_settings(self):
-        """Return per-media-type exclude-unknown flags from the GUI."""
         return self.template_panel.get_exclude_unknown_settings()
 
     def _get_template_settings(self):
-        """Return current path templates for all media types."""
         return self.template_panel.get_template_settings()
 
     def _on_template_change(self, *_, media_type=None):
-        """
-        Handle template change event.
-
-        Args:
-            *_: Variable arguments passed by tkinter trace (unused)
-            media_type: The media type whose template changed ('audio', 'video', 'image', 'ebook')
-        """
-        # Auto-save settings after a short delay if enabled
         if getattr(self, "auto_save_enabled", True):
             if hasattr(self, "_template_timer"):
                 self.root.after_cancel(self._template_timer)
             self._template_timer = self.root.after(1000, self._save_settings)
         
-        # Auto-generate preview after a short delay
         if hasattr(self, "_preview_timer"):
             self.root.after_cancel(self._preview_timer)
             self._preview_timer = self.root.after(1500, self._auto_generate_preview)
 
     def _show_placeholders_help(self):
-        """Show a modal dialog with information about available placeholders."""
-        # Create a new top-level window
         help_window = tk.Toplevel(self.root)
         help_window.title("Available Placeholders")
         help_window.geometry(defaults.DEFAULT_WINDOW_SIZES["help_window"])
         help_window.minsize(600, 400)
-        help_window.transient(self.root)  # Make it a modal dialog
-        help_window.grab_set()  # Make it modal
+        help_window.transient(self.root)
+        help_window.grab_set()
         
-        # Center the window
         help_window.update_idletasks()
         width = help_window.winfo_width()
         height = help_window.winfo_height()
@@ -579,7 +493,6 @@ class ArchimediusGUI:
         y = (help_window.winfo_screenheight() // 2) - (height // 2)
         help_window.geometry(f"{width}x{height}+{x}+{y}")
         
-        # Create a scrollable content area so all placeholders are accessible.
         scroll_container = ttk.Frame(help_window)
         scroll_container.pack(fill=tk.BOTH, expand=True)
 
@@ -612,17 +525,14 @@ class ArchimediusGUI:
             lambda _event: canvas.unbind_all("<MouseWheel>"),
         )
         
-        # Title
         title_label = ttk.Label(
             content_frame, text="Available Placeholders", font=("TkDefaultFont", 14, "bold")
         )
         title_label.pack(pady=(0, 20))
         
-        # Create a frame for each category
         categories_frame = ttk.Frame(content_frame)
         categories_frame.pack(fill=tk.BOTH, expand=True)
         
-        # Common placeholders
         common_frame = ttk.LabelFrame(categories_frame, text="Common", padding=10)
         common_frame.pack(fill=tk.X, pady=5)
         
@@ -645,7 +555,6 @@ class ArchimediusGUI:
                 row=i, column=1, sticky=tk.W, padx=5, pady=2
             )
         
-        # Audio placeholders
         audio_frame = ttk.LabelFrame(categories_frame, text="Audio", padding=10)
         audio_frame.pack(fill=tk.X, pady=5)
         
@@ -668,7 +577,6 @@ class ArchimediusGUI:
                 row=i // 2, column=(i % 2) * 2 + 1, sticky=tk.W, padx=5, pady=2
             )
         
-        # Image placeholders
         image_frame = ttk.LabelFrame(categories_frame, text="Image", padding=10)
         image_frame.pack(fill=tk.X, pady=5)
         
@@ -689,7 +597,6 @@ class ArchimediusGUI:
                 row=i // 2, column=(i % 2) * 2 + 1, sticky=tk.W, padx=5, pady=2
             )
 
-        # eBook placeholders
         ebook_frame = ttk.LabelFrame(categories_frame, text="eBook", padding=10)
         ebook_frame.pack(fill=tk.X, pady=5)
 
@@ -708,7 +615,6 @@ class ArchimediusGUI:
                 row=i // 2, column=(i % 2) * 2 + 1, sticky=tk.W, padx=5, pady=2
             )
         
-        # Example usage
         example_frame = ttk.LabelFrame(content_frame, text="Example Templates", padding=10)
         example_frame.pack(fill=tk.X, pady=5)
         
@@ -739,12 +645,10 @@ class ArchimediusGUI:
                 row=i, column=1, sticky=tk.W, padx=5, pady=2
             )
         
-        # Close button
         close_button = ttk.Button(content_frame, text="Close", command=help_window.destroy)
         close_button.pack(pady=20)
 
     def _create_tooltip(self, widget, text):
-        """Create a tooltip for a widget."""
         def enter(_):
             try:
                 x, y, _, _ = widget.bbox("insert")
@@ -753,12 +657,10 @@ class ArchimediusGUI:
             x += widget.winfo_rootx() + 25
             y += widget.winfo_rooty() + 25
             
-            # Create a toplevel window
             self.tooltip = tk.Toplevel(widget)
             self.tooltip.wm_overrideredirect(True)
             self.tooltip.wm_geometry(f"+{x}+{y}")
 
-            # Tooltips use tk widgets so colors stay readable in both themes.
             if self.dark_mode:
                 tooltip_bg = "#2b2b2b"
                 tooltip_fg = "#e6e6e6"
@@ -792,12 +694,10 @@ class ArchimediusGUI:
         widget.bind("<Leave>", leave)
 
     def _start_organization(self, mode="copy"):
-        """Start an Organize run over a full source scan."""
         request = self._prepare_organize_run(mode)
         if request is None:
             return
 
-        # Operation mode for this run (also persisted via settings below)
         self.operation_mode = mode
         self._save_settings()
         self._log_organize_request(request)
@@ -805,7 +705,6 @@ class ArchimediusGUI:
         self._begin_organize_run(request)
 
     def _build_organize_request(self, mode, selected_paths=None):
-        """Build an OrganizeRequest from the current GUI state."""
         return OrganizeRequest(
             source_dir=self.source_entry.get().strip(),
             destination_dir=self.output_entry.get().strip(),
@@ -823,11 +722,6 @@ class ArchimediusGUI:
         )
 
     def _prepare_organize_run(self, mode, selected_paths=None):
-        """
-        Validate the run and confirm it with the user.
-
-        Returns the request to run, or None when the run should not start.
-        """
         request = self._build_organize_request(mode, selected_paths)
 
         try:
@@ -839,7 +733,6 @@ class ArchimediusGUI:
             messagebox.showerror("Error", str(error))
             return None
 
-        # Confirm before creating anything, so declining leaves no empty destination.
         if not self._confirm_move(request):
             return None
 
@@ -852,7 +745,6 @@ class ArchimediusGUI:
         return request
 
     def _confirm_move(self, request):
-        """Ask the user to confirm a move run. Copy runs need no confirmation."""
         if request.operation_mode != "move":
             return True
 
@@ -867,7 +759,6 @@ class ArchimediusGUI:
         return messagebox.askyesno("Confirm Move Operation", message)
 
     def _log_organize_request(self, request):
-        """Log the settings this Organize run will use."""
         logger.info(f"Source directory: {request.source_dir}")
         logger.info(f"Output directory: {request.destination_dir}")
         logger.info(f"Operation mode: {request.operation_mode}")
@@ -876,11 +767,9 @@ class ArchimediusGUI:
         logger.info(f"Selected extensions: {', '.join(request.selected_extensions)}")
 
     def _begin_organize_run(self, request):
-        """Start an Organize run on a background thread."""
         self.run_state.begin()
         self._update_ui_for_processing(True)
 
-        # A source scan run replaces whatever the preview last showed.
         if not request.is_selection_run:
             self._clear_preview()
 
@@ -891,7 +780,6 @@ class ArchimediusGUI:
         ).start()
 
     def _organize_run_thread(self, request):
-        """Run the Organize run off the UI thread and report back to it."""
         try:
             result = run_organize(
                 request,
@@ -917,18 +805,15 @@ class ArchimediusGUI:
             self.run_state.is_running = False
 
     def _report_organize_progress(self, processed, total, current_file):
-        """Marshal progress from the run thread onto the UI thread."""
         self.root.after(
             0,
             lambda p=processed, t=total, f=current_file: self._update_progress(p, t, f),
         )
 
     def _organize_run_complete(self, request, result):
-        """Handle the end of an Organize run on the UI thread."""
         self._update_ui_for_processing(False)
         self._update_progress(result.attempted, result.total_count, "Complete")
 
-        # A stopped run finished early: the counts are partial, not a full result.
         headline = "Organization stopped." if result.stopped_early else "Organization complete!"
         if result.stopped_early:
             self.file_var.set(headline)
@@ -939,25 +824,21 @@ class ArchimediusGUI:
             f"{headline}\n\n{operation_past.capitalize()} {result.successful} files.",
         )
 
-        # Moved files are gone from the source, so the preview list is stale.
         if request.is_selection_run and request.operation_mode == "move" and result.successful:
             self.root.after(500, self._generate_preview)
 
     def _organize_run_failed(self, message):
-        """Handle a failed Organize run on the UI thread."""
         self._update_ui_for_processing(False)
         self.status_var.set("Organization failed")
         messagebox.showerror("Error", message)
 
     def _stop_organization(self):
-        """Stop the organization process."""
         if self.run_state.is_running:
             self.run_state.stop()
             self.status_var.set("Stopping...")
             logger.info("Stopping organization process...")
 
     def _save_settings(self):
-        """Save user settings to a configuration file."""
         try:
             self.settings = collect_settings_from_gui(self)
             save_settings(self.settings, self.config_file)
@@ -966,7 +847,6 @@ class ArchimediusGUI:
             logger.error(f"Error saving settings: {e}")
 
     def _apply_settings_to_widgets(self, settings):
-        """Apply a Settings instance to GUI widgets."""
         if settings.window_geometry:
             try:
                 self.root.geometry(settings.window_geometry)
@@ -989,7 +869,6 @@ class ArchimediusGUI:
         self.preferences_panel.apply_settings(settings)
 
     def _load_settings(self):
-        """Load user settings from the configuration file."""
         try:
             self.settings = load_settings(self.config_file)
             sync_gui_from_settings(self, self.settings)
@@ -1001,12 +880,10 @@ class ArchimediusGUI:
             logger.error(f"Error loading settings: {e}")
 
     def _reset_settings(self):
-        """Reset all settings to defaults."""
         if messagebox.askyesno(
             "Reset Settings", "Are you sure you want to reset all settings to defaults?"
         ):
             try:
-                # Clear entries
                 self.source_entry.delete(0, tk.END)
                 self.output_entry.delete(0, tk.END)
 
@@ -1020,10 +897,8 @@ class ArchimediusGUI:
                 self.apply_theme(self.dark_mode)
                 self.preferences_panel.apply_settings(self.settings)
                 
-                # Clear preview
                 self._clear_preview()
                 
-                # Delete config file if it exists
                 if self.config_file.exists():
                     self.config_file.unlink()
                     logger.info(f"Settings file deleted: {self.config_file}")
@@ -1035,7 +910,6 @@ class ArchimediusGUI:
                 messagebox.showerror("Error", f"Failed to reset settings: {str(e)}")
 
     def _save_settings_manual(self):
-        """Manually save settings and show confirmation."""
         self._save_settings()
         self.status_var.set(f"Settings saved to {self.config_file}")
         messagebox.showinfo(
@@ -1043,34 +917,25 @@ class ArchimediusGUI:
         )
 
     def _on_close(self):
-        """Handle window close event."""
-        # Save settings before closing
         self._save_settings()
-        # Close the window
         self.root.destroy()
 
     def _show_about(self):
-        """Show the About dialog."""
         AboutDialog(self.root)
 
     def _show_help(self):
-        """Show the Help dialog."""
         HelpDialog(self.root)
 
     def _toggle_selection(self, event):
-        """Toggle selection of a file in the preview treeview when clicked."""
         self.preview_panel.toggle_selection(event)
 
     def _select_all_files(self):
-        """Select all files in the preview treeview."""
         self.preview_panel.select_all_files()
 
     def _deselect_all_files(self):
-        """Deselect all files in the preview treeview."""
         self.preview_panel.deselect_all_files()
 
     def _process_selected_files(self, mode):
-        """Start an Organize run over the files selected in the preview."""
         selected_paths = [
             data["full_path"]
             for data in self.preview_panel.preview_files.values()
@@ -1081,13 +946,11 @@ class ArchimediusGUI:
         if request is None:
             return
 
-        # Operation mode for this run
         self.operation_mode = mode
 
         self._begin_organize_run(request)
 
     def _update_ui_for_processing(self, is_processing):
-        """Update the UI elements for processing state."""
         if is_processing:
             self.copy_button.config(state=tk.DISABLED)
             self.move_button.config(state=tk.DISABLED)
@@ -1128,5 +991,4 @@ class ArchimediusGUI:
             self.preview_panel.set_processing_state(False)
 
     def _refresh_extension_filters(self):
-        """Refresh the extension filter checkboxes based on current supported extensions."""
         self.extension_filter_panel.refresh()

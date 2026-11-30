@@ -13,20 +13,13 @@ class HelpDialog:
     """Dialog window showing help information for the Archimedius application."""
     
     def __init__(self, parent):
-        """Initialize the Help dialog.
-        
-        Args:
-            parent: The parent window
-        """
-        # Create a new top-level window
         self.window = tk.Toplevel(parent)
         self.window.title(f"{defaults.APP_NAME} Help")
         self.window.geometry(defaults.DEFAULT_WINDOW_SIZES.get("help_window", "600x500"))
         self.window.minsize(600, 500)
-        self.window.transient(parent)  # Make it a modal dialog
-        self.window.grab_set()  # Make it modal
+        self.window.transient(parent)
+        self.window.grab_set()
         
-        # Center the window
         self.window.update_idletasks()
         width = 600
         height = 500
@@ -34,26 +27,21 @@ class HelpDialog:
         y = (self.window.winfo_screenheight() // 2) - (height // 2)
         self.window.geometry(f"{width}x{height}+{x}+{y}")
         
-        # Create a frame for the content
         main_frame = ttk.Frame(self.window)
         main_frame.pack(fill=tk.BOTH, expand=True)
         
-        # Create a notebook for different help sections
         self.notebook = ttk.Notebook(main_frame)
         self.notebook.pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
         
-        # Create tabs for different help sections
         self._create_getting_started_tab()
         self._create_templates_tab()
         self._create_file_types_tab()
         self._create_tips_tab()
         self._create_troubleshooting_tab()
         
-        # Create a frame for the buttons at the bottom
         button_frame = ttk.Frame(main_frame)
         button_frame.pack(fill=tk.X, padx=10, pady=(0, 10))
         
-        # Add a link to online documentation
         docs_link = ttk.Label(
             button_frame,
             text="Online Documentation",
@@ -63,7 +51,6 @@ class HelpDialog:
         docs_link.pack(side=tk.LEFT, padx=5)
         docs_link.bind("<Button-1>", lambda e: webbrowser.open(defaults.APP_WEBSITE))
         
-        # Add close button
         close_button = ttk.Button(
             button_frame,
             text="Close",
@@ -71,21 +58,16 @@ class HelpDialog:
         )
         close_button.pack(side=tk.RIGHT, padx=5)
         
-        # Set focus to the close button
         close_button.focus_set()
         
-        # Bind Escape key to close the dialog
         self.window.bind("<Escape>", lambda e: self.window.destroy())
         
-        # Make the dialog modal
         parent.wait_window(self.window)
     
     def _create_getting_started_tab(self):
-        """Create the Getting Started tab with basic usage instructions."""
         tab = ttk.Frame(self.notebook, padding=10)
         self.notebook.add(tab, text="Getting Started")
         
-        # Create a scrollable frame
         canvas = tk.Canvas(tab)
         scrollbar = ttk.Scrollbar(tab, orient="vertical", command=canvas.yview)
         scrollable_frame = ttk.Frame(canvas)
@@ -101,7 +83,6 @@ class HelpDialog:
         canvas.pack(side="left", fill="both", expand=True)
         scrollbar.pack(side="right", fill="y")
         
-        # Title
         title_label = ttk.Label(
             scrollable_frame,
             text="Getting Started with Archimedius",
@@ -109,7 +90,6 @@ class HelpDialog:
         )
         title_label.pack(pady=(0, 10), anchor="w")
         
-        # Introduction
         intro_text = (
             f"{defaults.APP_NAME} helps you organize your media files (audio, video, images, and eBooks) "
             "based on their metadata. This guide will help you get started with the basic features."
@@ -122,7 +102,6 @@ class HelpDialog:
         )
         intro_label.pack(pady=(0, 15), anchor="w")
         
-        # Basic steps
         steps_frame = ttk.LabelFrame(scrollable_frame, text="Basic Steps", padding=10)
         steps_frame.pack(fill="x", pady=(0, 15))
         
@@ -160,7 +139,6 @@ class HelpDialog:
             )
             step_desc.pack(anchor="w", padx=(15, 0))
         
-        # Interface overview
         interface_frame = ttk.LabelFrame(scrollable_frame, text="Interface Overview", padding=10)
         interface_frame.pack(fill="x", pady=(0, 15))
         
@@ -197,11 +175,9 @@ class HelpDialog:
             section_desc.pack(anchor="w", padx=(15, 0))
     
     def _create_templates_tab(self):
-        """Create the Templates tab with information about organization templates."""
         tab = ttk.Frame(self.notebook, padding=10)
         self.notebook.add(tab, text="Templates")
         
-        # Create a scrollable frame
         canvas = tk.Canvas(tab)
         scrollbar = ttk.Scrollbar(tab, orient="vertical", command=canvas.yview)
         scrollable_frame = ttk.Frame(canvas)
@@ -217,7 +193,6 @@ class HelpDialog:
         canvas.pack(side="left", fill="both", expand=True)
         scrollbar.pack(side="right", fill="y")
         
-        # Title
         title_label = ttk.Label(
             scrollable_frame,
             text="Organization Templates",
@@ -225,7 +200,6 @@ class HelpDialog:
         )
         title_label.pack(pady=(0, 10), anchor="w")
         
-        # Introduction
         intro_text = (
             "Templates determine how your files will be organized. They use placeholders (enclosed in curly braces) "
             "that will be replaced with actual metadata from your files. For example, {artist}/{album}/{filename} "
@@ -239,7 +213,6 @@ class HelpDialog:
         )
         intro_label.pack(pady=(0, 15), anchor="w")
         
-        # Common placeholders
         common_frame = ttk.LabelFrame(scrollable_frame, text="Common Placeholders", padding=10)
         common_frame.pack(fill="x", pady=(0, 15))
         
@@ -274,7 +247,6 @@ class HelpDialog:
             )
             description_label.pack(side="left", padx=(5, 0))
         
-        # Audio placeholders
         audio_frame = ttk.LabelFrame(scrollable_frame, text="Audio Placeholders", padding=10)
         audio_frame.pack(fill="x", pady=(0, 15))
         
@@ -309,7 +281,6 @@ class HelpDialog:
             )
             description_label.pack(side="left", padx=(5, 0))
         
-        # Image placeholders
         image_frame = ttk.LabelFrame(scrollable_frame, text="Image Placeholders", padding=10)
         image_frame.pack(fill="x", pady=(0, 15))
         
@@ -342,7 +313,6 @@ class HelpDialog:
             )
             description_label.pack(side="left", padx=(5, 0))
         
-        # eBook placeholders
         ebook_frame = ttk.LabelFrame(scrollable_frame, text="eBook Placeholders", padding=10)
         ebook_frame.pack(fill="x", pady=(0, 15))
         
@@ -373,7 +343,6 @@ class HelpDialog:
             )
             description_label.pack(side="left", padx=(5, 0))
         
-        # Example templates
         example_frame = ttk.LabelFrame(scrollable_frame, text="Example Templates", padding=10)
         example_frame.pack(fill="x", pady=(0, 15))
         
@@ -421,11 +390,9 @@ class HelpDialog:
             description_label.pack(side="left")
     
     def _create_file_types_tab(self):
-        """Create the File Types tab with information about supported file types."""
         tab = ttk.Frame(self.notebook, padding=10)
         self.notebook.add(tab, text="File Types")
         
-        # Title
         title_label = ttk.Label(
             tab,
             text="Supported File Types",
@@ -433,7 +400,6 @@ class HelpDialog:
         )
         title_label.pack(pady=(0, 10), anchor="w")
         
-        # Introduction
         intro_text = (
             f"{defaults.APP_NAME} supports various file types across different media categories. "
             "You can select which file types to include in the organization process using the checkboxes in the 'File Type Filters' section."
@@ -446,7 +412,6 @@ class HelpDialog:
         )
         intro_label.pack(pady=(0, 15), anchor="w")
         
-        # File types by category
         categories = [
             ("Audio Files", 
              "Audio files contain music or other sound recordings. The application can extract metadata such as artist, album, title, and genre.",
@@ -466,7 +431,6 @@ class HelpDialog:
             category_frame = ttk.LabelFrame(tab, text=category, padding=10)
             category_frame.pack(fill="x", pady=(0, 15))
             
-            # Description
             desc_label = ttk.Label(
                 category_frame,
                 text=description,
@@ -475,7 +439,6 @@ class HelpDialog:
             )
             desc_label.pack(anchor="w", pady=(0, 10))
             
-            # Formats
             formats_text = "Supported formats: " + ", ".join(formats)
             formats_label = ttk.Label(
                 category_frame,
@@ -485,11 +448,9 @@ class HelpDialog:
             formats_label.pack(anchor="w")
     
     def _create_tips_tab(self):
-        """Create the Tips & Tricks tab with helpful information."""
         tab = ttk.Frame(self.notebook, padding=10)
         self.notebook.add(tab, text="Tips & Tricks")
         
-        # Title
         title_label = ttk.Label(
             tab,
             text="Tips & Tricks",
@@ -497,7 +458,6 @@ class HelpDialog:
         )
         title_label.pack(pady=(0, 10), anchor="w")
         
-        # Introduction
         intro_text = (
             "Here are some helpful tips to get the most out of Archimedius."
         )
@@ -509,7 +469,6 @@ class HelpDialog:
         )
         intro_label.pack(pady=(0, 15), anchor="w")
         
-        # Tips
         tips = [
             ("Preview Before Organizing", 
              "Always use the 'Analyze' button to preview how your files will be organized before starting the actual organization process."),
@@ -556,11 +515,9 @@ class HelpDialog:
             tip_desc.pack(anchor="w", padx=(15, 0))
     
     def _create_troubleshooting_tab(self):
-        """Create the Troubleshooting tab with solutions to common problems."""
         tab = ttk.Frame(self.notebook, padding=10)
         self.notebook.add(tab, text="Troubleshooting")
         
-        # Title
         title_label = ttk.Label(
             tab,
             text="Troubleshooting",
@@ -568,7 +525,6 @@ class HelpDialog:
         )
         title_label.pack(pady=(0, 10), anchor="w")
         
-        # Introduction
         intro_text = (
             "If you encounter issues while using Archimedius, here are solutions to some common problems."
         )
@@ -580,7 +536,6 @@ class HelpDialog:
         )
         intro_label.pack(pady=(0, 15), anchor="w")
         
-        # Common problems
         problems = [
             ("No Files Found", 
              "If no files are found in the source directory, check that you've selected the correct directory and that you've enabled the appropriate file types in the 'File Type Filters' section."),

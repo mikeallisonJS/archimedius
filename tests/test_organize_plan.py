@@ -386,7 +386,6 @@ def test_transfer_plan_copy_mode_places_file_under_output_root(tmp_path: Path):
 
 
 def test_transfer_plan_rejects_invalid_operation_mode(tmp_path: Path):
-    # Migrated from the former Archimedius.set_operation_mode validation.
     audio_path = tmp_path / "source" / "song.mp3"
     _touch(audio_path)
     plan = build_file_plan(
@@ -403,9 +402,6 @@ def test_transfer_plan_rejects_invalid_operation_mode(tmp_path: Path):
 def test_build_file_plan_falls_back_to_audio_template_for_missing_media_type(
     tmp_path: Path,
 ):
-    # Migrated from the former Archimedius.get_template audio fallback: when the
-    # detected media_type has no template, build_file_plan uses the audio one.
-    # Force a non-"audio" media_type so the fallback branch is actually taken.
     media_path = tmp_path / "source" / "clip.mp4"
     _touch(media_path)
 

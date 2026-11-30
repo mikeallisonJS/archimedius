@@ -74,7 +74,6 @@ export default function DocumentationPage() {
               </TabsTrigger>
             </TabsList>
 
-            {/* Getting Started Tab */}
             <TabsContent value="getting-started" className="space-y-6 mt-6">
               <div className="space-y-2">
                 <h2 className="text-2xl font-bold">Getting Started with Archimedius</h2>
@@ -177,7 +176,6 @@ export default function DocumentationPage() {
               </Card>
             </TabsContent>
 
-            {/* Templates Tab */}
             <TabsContent value="templates" className="space-y-6 mt-6">
               <div className="space-y-2">
                 <h2 className="text-2xl font-bold">Organization Templates</h2>
@@ -392,7 +390,6 @@ export default function DocumentationPage() {
               </div>
             </TabsContent>
 
-            {/* File Types Tab */}
             <TabsContent value="file-types" className="space-y-6 mt-6">
               <div className="space-y-2">
                 <h2 className="text-2xl font-bold">Supported File Types</h2>
@@ -485,7 +482,6 @@ export default function DocumentationPage() {
               </div>
             </TabsContent>
 
-            {/* Tips & Tricks Tab */}
             <TabsContent value="tips" className="space-y-6 mt-6">
               <div className="space-y-2">
                 <h2 className="text-2xl font-bold">Tips & Tricks</h2>
@@ -615,7 +611,6 @@ export default function DocumentationPage() {
               </div>
             </TabsContent>
 
-            {/* Troubleshooting Tab */}
             <TabsContent value="troubleshooting" className="space-y-6 mt-6">
               <div className="space-y-2">
                 <h2 className="text-2xl font-bold">Troubleshooting</h2>
