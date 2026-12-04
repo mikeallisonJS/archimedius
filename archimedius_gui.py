@@ -106,12 +106,7 @@ class ArchimediusGUI:
         try:
             self.style.theme_use(theme_name)
 
-            menu_colors = {
-                "bg": "#f5f5f5",
-                "fg": "#1a1a1a",
-                "active_bg": "#e6e6e6",
-                "active_fg": "#111111",
-            }
+            menu_colors = defaults.LIGHT_MENU_COLORS
 
             if hasattr(self, "menubar"):
                 self.menubar.configure(
@@ -661,25 +656,18 @@ class ArchimediusGUI:
             self.tooltip.wm_overrideredirect(True)
             self.tooltip.wm_geometry(f"+{x}+{y}")
 
-            if self.dark_mode:
-                tooltip_bg = "#2b2b2b"
-                tooltip_fg = "#e6e6e6"
-                tooltip_border = "#4a4a4a"
-            else:
-                tooltip_bg = "#fff8d6"
-                tooltip_fg = "#1a1a1a"
-                tooltip_border = "#c7c7c7"
+            colors = defaults.tooltip_colors(self.dark_mode)
 
             label = tk.Label(
                 self.tooltip,
                 text=text,
                 justify=tk.LEFT,
-                bg=tooltip_bg,
-                fg=tooltip_fg,
+                bg=colors["bg"],
+                fg=colors["fg"],
                 relief=tk.SOLID,
                 borderwidth=1,
                 highlightthickness=1,
-                highlightbackground=tooltip_border,
+                highlightbackground=colors["border"],
                 padx=6,
                 pady=4,
                 wraplength=250,

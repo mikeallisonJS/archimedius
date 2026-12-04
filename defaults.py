@@ -82,3 +82,16 @@ DEFAULT_PATHS = {
     "settings_file": "archimedius_settings.json",
     "log_file": "archimedius.log",
 }
+LIGHT_MENU_COLORS = {
+    "bg": "#f5f5f5",
+    "fg": "#1a1a1a",
+    "active_bg": "#e6e6e6",
+    "active_fg": "#111111",
+}
+
+DARK_TOOLTIP_COLORS = {"bg": "#2b2b2b", "fg": "#e6e6e6", "border": "#4a4a4a"}
+LIGHT_TOOLTIP_COLORS = {"bg": "#fff8d6", "fg": "#1a1a1a", "border": "#c7c7c7"}
+
+
+def tooltip_colors(dark_mode):
+    return DARK_TOOLTIP_COLORS if dark_mode else LIGHT_TOOLTIP_COLORS
