@@ -11,6 +11,7 @@ import copy
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 from pathlib import Path
+from typing import Optional
 from ttkbootstrap import Style
 
 import defaults
@@ -153,6 +154,10 @@ class ArchimediusGUI:
         self.help_menu.add_command(label="About", command=self._show_about)
 
     def _create_widgets(self):
+        self._create_bottom_bar()
+        self._create_top_section()
+
+    def _create_bottom_bar(self):
         bottom_frame = ttk.Frame(self.main_frame)
         bottom_frame.pack(fill=tk.X, side=tk.BOTTOM, pady=2)
         
@@ -196,7 +201,8 @@ class ArchimediusGUI:
             buttons_frame, text="Stop", command=self._stop_organization, state=tk.DISABLED
         )
         self.stop_button.pack(side=tk.LEFT, padx=5)
-        
+
+    def _create_top_section(self):
         top_frame = ttk.Frame(self.main_frame)
         top_frame.pack(fill=tk.BOTH, expand=True, pady=2, side=tk.TOP)
         
@@ -709,7 +715,7 @@ class ArchimediusGUI:
             ),
         )
 
-    def _prepare_organize_run(self, mode, selected_paths=None):
+    def _prepare_organize_run(self, mode, selected_paths=None) -> Optional[OrganizeRequest]:
         request = self._build_organize_request(mode, selected_paths)
 
         try:
@@ -813,7 +819,10 @@ class ArchimediusGUI:
         )
 
         if request.is_selection_run and request.operation_mode == "move" and result.successful:
-            self.root.after(500, self._generate_preview)
+            self._refresh_preview_after_move()
+
+    def _refresh_preview_after_move(self):
+        self.root.after(500, self._generate_preview)
 
     def _organize_run_failed(self, message):
         self._update_ui_for_processing(False)
