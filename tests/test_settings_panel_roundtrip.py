@@ -8,12 +8,10 @@ introspection: ``collect_settings_from_gui`` delegates to each panel's
 ``read_settings`` rather than reaching into scattered widget references.
 """
 
+import dataclasses
 import os
-import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-
-from settings import (  # noqa: E402
+from settings import (
     Settings,
     collect_settings_from_gui,
     load_settings,
@@ -21,20 +19,11 @@ from settings import (  # noqa: E402
     sync_gui_from_settings,
 )
 
-PANEL_FIELDS = (
-    "source_dir",
-    "output_dir",
-    "templates",
-    "supported_extensions",
-    "extension_selections",
-    "exclude_unknown",
-    "operation_mode",
-    "show_full_paths",
-    "auto_save_enabled",
-    "auto_preview_enabled",
-    "logging_level",
-    "dark_mode",
-    "collision_policy",
+LIVE_WINDOW_FIELDS = ("window_geometry",)
+PANEL_FIELDS = tuple(
+    field.name
+    for field in dataclasses.fields(Settings)
+    if field.name not in LIVE_WINDOW_FIELDS
 )
 
 
