@@ -61,13 +61,13 @@ class LogWindow:
             def emit(self, record):
                 msg = self.format(record)
 
-                def append():
+                def append_on_gui_thread():
                     self.text_widget.configure(state="normal")
                     self.text_widget.insert(tk.END, msg + "\n")
                     self.text_widget.see(tk.END)
                     self.text_widget.configure(state="disabled")
 
-                self.text_widget.after(0, append)
+                self.text_widget.after(0, append_on_gui_thread)
 
         text_handler = TextHandler(self.log_text)
         text_handler.setFormatter(logging.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
