@@ -188,7 +188,7 @@ def test_extract_metadata_pdf_graceful_when_pypdf_missing(tmp_path: Path):
 
 
 def test_best_creation_timestamp_prefers_birthtime_on_macos(monkeypatch):
-    from metadata_extract import _best_creation_timestamp
+    from metadata_extract.common import best_creation_timestamp
 
     class FakeStat:
         st_ctime = 100.0
@@ -196,29 +196,29 @@ def test_best_creation_timestamp_prefers_birthtime_on_macos(monkeypatch):
         st_birthtime = 50.0
 
     monkeypatch.setattr("metadata_extract.common.sys.platform", "darwin")
-    assert _best_creation_timestamp(FakeStat()) == 50.0
+    assert best_creation_timestamp(FakeStat()) == 50.0
 
 
 def test_best_creation_timestamp_uses_ctime_on_windows(monkeypatch):
-    from metadata_extract import _best_creation_timestamp
+    from metadata_extract.common import best_creation_timestamp
 
     class FakeStat:
         st_ctime = 100.0
         st_mtime = 200.0
 
     monkeypatch.setattr("metadata_extract.common.sys.platform", "win32")
-    assert _best_creation_timestamp(FakeStat()) == 100.0
+    assert best_creation_timestamp(FakeStat()) == 100.0
 
 
 def test_best_creation_timestamp_falls_back_to_mtime_on_linux(monkeypatch):
-    from metadata_extract import _best_creation_timestamp
+    from metadata_extract.common import best_creation_timestamp
 
     class FakeStat:
         st_ctime = 100.0
         st_mtime = 200.0
 
     monkeypatch.setattr("metadata_extract.common.sys.platform", "linux")
-    assert _best_creation_timestamp(FakeStat()) == 200.0
+    assert best_creation_timestamp(FakeStat()) == 200.0
 
 
 def test_extract_metadata_requires_supported_extensions_when_type_omitted(tmp_path: Path):

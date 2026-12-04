@@ -11,13 +11,11 @@ import logging
 from pathlib import Path
 from typing import Mapping, Sequence
 
-from metadata_extract.common import add_common_file_metadata, best_creation_timestamp
+from metadata_extract.common import add_common_file_metadata
 from metadata_extract.detect import detect_media_type
 from metadata_extract.registry import MEDIA_TYPE_EXTRACTORS
 
 logger = logging.getLogger("MediaOrganizer")
-
-_best_creation_timestamp = best_creation_timestamp
 
 
 def extract_metadata(
@@ -60,7 +58,6 @@ def extract_metadata(
 
 __all__ = [
     "MEDIA_TYPE_EXTRACTORS",
-    "_best_creation_timestamp",
     "detect_media_type",
     "extract_metadata",
 ]
