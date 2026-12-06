@@ -39,7 +39,7 @@ if %errorlevel% neq 0 (
     ) else (
         echo MediaInfo not found in PATH. Downloading local dev copy...
         if not exist "%MEDIAINFO_LOCAL_DIR%" mkdir "%MEDIAINFO_LOCAL_DIR%"
-        powershell -NoProfile -ExecutionPolicy Bypass -Command "try { $zipPath = Join-Path $env:TEMP 'MediaInfo_CLI_23.11_Windows_x64.zip'; Invoke-WebRequest -Uri 'https://mediaarea.net/download/binary/mediainfo/23.11/MediaInfo_CLI_23.11_Windows_x64.zip' -OutFile $zipPath; Expand-Archive -LiteralPath $zipPath -DestinationPath '%MEDIAINFO_LOCAL_DIR%' -Force; Remove-Item -LiteralPath $zipPath -Force; exit 0 } catch { Write-Host $_.Exception.Message; exit 1 }"
+        powershell -NoProfile -ExecutionPolicy Bypass -Command "try { $zipPath = Join-Path $env:TEMP 'MediaInfo_CLI_26.10_Windows_x64.zip'; Invoke-WebRequest -Uri 'https://mediaarea.net/download/binary/mediainfo/26.10/MediaInfo_CLI_26.10_Windows_x64.zip' -OutFile $zipPath; Expand-Archive -LiteralPath $zipPath -DestinationPath '%MEDIAINFO_LOCAL_DIR%' -Force; Remove-Item -LiteralPath $zipPath -Force; exit 0 } catch { Write-Host $_.Exception.Message; exit 1 }"
         if exist "%MEDIAINFO_LOCAL_EXE%" (
             echo Downloaded MediaInfo to tools\mediainfo.
             set "PATH=%MEDIAINFO_LOCAL_DIR%;%PATH%"
