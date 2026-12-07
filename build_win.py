@@ -14,7 +14,7 @@ import defaults
 def download_mediainfo():
     """Download and extract MediaInfo CLI for Windows."""
     print("Downloading MediaInfo...")
-    mediainfo_url = "https://mediaarea.net/download/binary/mediainfo/23.11/MediaInfo_CLI_23.11_Windows_x64.zip"
+    mediainfo_url = "https://mediaarea.net/download/binary/mediainfo/26.10/MediaInfo_CLI_26.10_Windows_x64.zip"
     mediainfo_zip = "mediainfo.zip"
     
     response = requests.get(mediainfo_url)
