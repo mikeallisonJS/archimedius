@@ -1,4 +1,4 @@
-tinytag==2.3.2
+tinytag==2.3.3
 Pillow>=11.0.0
 black>=24.2.0
 pymediainfo>=6.0.1
