@@ -41,7 +41,7 @@
       "sourceType": "github",
       "skillPath": "skills/engineering/domain-modeling/SKILL.md",
       "computedHash": "0309daaa3e5520b6a1d9c8496bb20284c478748148910730294311ee5690e364",
-      "commit": "4cf254eb8ad1036500595515332f8b3030c25cce"
+      "commit": "349eb107553f051004ac8fb48323ba4e0e804193"
     },
     "git-guardrails-claude-code": {
       "source": "mattpocock/skills",
@@ -137,15 +137,15 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/engineering/setup-matt-pocock-skills/SKILL.md",
-      "computedHash": "51a3ffdded8e68675ab49ea3d14079b73d1d9f7c0a3ba553d290d3ca05e8d415",
-      "commit": "4cf254eb8ad1036500595515332f8b3030c25cce"
+      "computedHash": "aaebb918fccc4e490ccae386dfd35e9eb6064b803ca49143b03f8117dc657244",
+      "commit": "349eb107553f051004ac8fb48323ba4e0e804193"
     },
     "setup-pre-commit": {
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/misc/setup-pre-commit/SKILL.md",
       "computedHash": "98523a8db5977c41a095834df8697123bb845ff6ddbb9500733b161f11441a37",
-      "commit": "1fffdf0c54d934d4cde43044cdf7477ec5284dfd"
+      "commit": "349eb107553f051004ac8fb48323ba4e0e804193"
     },
     "setup-ts-deep-modules": {
       "source": "mattpocock/skills",
@@ -207,15 +207,15 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/engineering/wayfinder/SKILL.md",
-      "computedHash": "9cdc4c61a585c02b7b763f9961556c8404980e16d6901c1707e87ac84f67164c",
-      "commit": "4cf254eb8ad1036500595515332f8b3030c25cce"
+      "computedHash": "06a01b840b54691c52a158e4f6da070eb7442743c6c7bb202ad39b5ccf312c10",
+      "commit": "349eb107553f051004ac8fb48323ba4e0e804193"
     },
     "wizard": {
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/engineering/wizard/SKILL.md",
-      "computedHash": "08ebb4c1058bfc03cf75cce43c11291868d73c2b2371eaebed219d8ce45acd57",
-      "commit": "4cf254eb8ad1036500595515332f8b3030c25cce"
+      "computedHash": "54d1fd71fbe6492a4c9ad929804cbccb4ba26564229b47d5b29e321513aced41",
+      "commit": "349eb107553f051004ac8fb48323ba4e0e804193"
     },
     "writing-beats": {
       "source": "mattpocock/skills",
