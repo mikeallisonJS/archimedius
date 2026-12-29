@@ -98,7 +98,7 @@
       "sourceType": "github",
       "skillPath": ".agents/skills/impeccable/SKILL.md",
       "computedHash": "d62a3e1c2444b2a21e23bb47384fe38b615616cecafe6026aea2fb78f0b8ed1a",
-      "commit": "11c04008e739c8004761b43d9aa6a3e73937d305",
+      "commit": "98b3a9d307d5e2477bac5fba66b557c8728bf3ad",
       "installMode": "copy"
     },
     "implement": {
