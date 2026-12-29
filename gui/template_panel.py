@@ -10,6 +10,8 @@ import defaults
 from gui.media_type_config import MEDIA_TYPE_TAB_LABELS, TEMPLATE_EXAMPLES
 from settings import MEDIA_TYPES
 
+from gui.theme import GAP, GAP_TIGHT, GAP_WIDE, PANEL_PADDING
+
 if TYPE_CHECKING:
     from archimedius_gui import ArchimediusGUI
     from settings import Settings
@@ -26,11 +28,11 @@ class TemplatePanel:
 
     def build(self, parent: ttk.Frame) -> None:
         """Create template controls inside *parent*."""
-        template_frame = ttk.Frame(parent, padding=5)
-        template_frame.pack(fill=tk.BOTH, expand=True, pady=2)
+        template_frame = ttk.Frame(parent)
+        template_frame.pack(fill=tk.BOTH, expand=True)
 
         header_frame = ttk.Frame(template_frame)
-        header_frame.pack(fill=tk.X, pady=2)
+        header_frame.pack(fill=tk.X, pady=(0, GAP_WIDE))
         ttk.Label(header_frame, text="Use {placeholders} for metadata fields:").pack(
             side=tk.LEFT
         )
@@ -41,10 +43,10 @@ class TemplatePanel:
         ).pack(side=tk.RIGHT)
 
         notebook = ttk.Notebook(template_frame)
-        notebook.pack(fill=tk.X, pady=2)
+        notebook.pack(fill=tk.X)
 
         for media_type in MEDIA_TYPES:
-            tab = ttk.Frame(notebook, padding=2)
+            tab = ttk.Frame(notebook, padding=PANEL_PADDING)
             notebook.add(tab, text=MEDIA_TYPE_TAB_LABELS[media_type])
             self._build_media_type_tab(tab, media_type)
 
@@ -70,14 +72,14 @@ class TemplatePanel:
 
         ttk.Label(parent, text=f"{title} Template:").pack(anchor=tk.W)
         entry = ttk.Entry(parent, textvariable=self.template_vars[media_type])
-        entry.pack(fill=tk.X, pady=1)
+        entry.pack(fill=tk.X, pady=(GAP_TIGHT, GAP))
         self.template_entries[media_type] = entry
         ttk.Label(parent, text=f"Example: {TEMPLATE_EXAMPLES[media_type]}").pack(anchor=tk.W)
         ttk.Checkbutton(
             parent,
             text="Exclude 'Unknown' folders from path",
             variable=self.exclude_unknown_vars[media_type],
-        ).pack(anchor=tk.W, pady=(5, 0))
+        ).pack(anchor=tk.W, pady=(GAP_WIDE, 0))
 
     def read_settings(self, settings: Settings) -> None:
         """Read the template controls into *settings* (templates, exclude-unknown)."""

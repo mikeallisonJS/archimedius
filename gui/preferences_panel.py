@@ -12,11 +12,15 @@ import defaults
 from gui.media_type_config import MEDIA_TYPE_TAB_LABELS
 from settings import MEDIA_TYPES
 
+from gui.theme import GAP, GAP_WIDE, PANEL_PADDING, PRIMARY_ACTION, SECTION_GAP
+
 if TYPE_CHECKING:
     from archimedius_gui import ArchimediusGUI
     from settings import Settings
 
 logger = logging.getLogger("Archimedius")
+
+EXTENSION_LIST_MIN_LINES = 6
 
 
 class PreferencesPanel:
@@ -36,11 +40,14 @@ class PreferencesPanel:
         preferences_frame = ttk.Frame(parent)
         preferences_frame.pack(fill=tk.BOTH, expand=True)
 
-        prefs_notebook = ttk.Notebook(preferences_frame)
-        prefs_notebook.pack(fill=tk.BOTH, expand=True, pady=(0, 10))
+        buttons_frame = ttk.Frame(preferences_frame)
+        buttons_frame.pack(fill=tk.X, side=tk.BOTTOM, pady=(GAP_WIDE, 0))
 
-        general_tab = ttk.Frame(prefs_notebook, padding=10)
-        file_types_tab = ttk.Frame(prefs_notebook, padding=10)
+        prefs_notebook = ttk.Notebook(preferences_frame)
+        prefs_notebook.pack(fill=tk.BOTH, expand=True)
+
+        general_tab = ttk.Frame(prefs_notebook, padding=SECTION_GAP)
+        file_types_tab = ttk.Frame(prefs_notebook, padding=PANEL_PADDING)
         prefs_notebook.add(general_tab, text="General")
         prefs_notebook.add(file_types_tab, text="File Types")
 
@@ -48,18 +55,17 @@ class PreferencesPanel:
         self._build_general_tab(general_tab)
         self._build_file_types_tab(file_types_tab)
 
-        buttons_frame = ttk.Frame(preferences_frame)
-        buttons_frame.pack(fill=tk.X)
         ttk.Button(
             buttons_frame,
             text="Save Preferences",
             command=self.save,
-        ).pack(side=tk.RIGHT, padx=5)
+            bootstyle=PRIMARY_ACTION,
+        ).pack(side=tk.RIGHT)
         ttk.Button(
             buttons_frame,
             text="Reload From Saved Settings",
             command=self.app._load_settings,
-        ).pack(side=tk.RIGHT, padx=5)
+        ).pack(side=tk.RIGHT, padx=(0, GAP))
 
     def _sync_vars_from_app(self) -> None:
         self.pref_auto_preview_var.set(self.app.auto_preview_enabled)
@@ -82,50 +88,53 @@ class PreferencesPanel:
             text="Automatically generate preview when settings change",
             variable=self.pref_auto_preview_var,
             command=self.on_general_change,
-        ).pack(anchor=tk.W, pady=4)
+        ).pack(anchor=tk.W, pady=(0, GAP))
         ttk.Checkbutton(
             parent,
             text="Automatically save settings when inputs change",
             variable=self.pref_auto_save_var,
             command=self.on_general_change,
-        ).pack(anchor=tk.W, pady=4)
+        ).pack(anchor=tk.W, pady=(0, GAP))
         ttk.Checkbutton(
             parent,
             text="Show full file paths in preview",
             variable=self.pref_show_full_paths_var,
             command=self.on_general_change,
-        ).pack(anchor=tk.W, pady=4)
+        ).pack(anchor=tk.W, pady=(0, GAP))
         ttk.Checkbutton(
             parent,
             text="Enable dark mode",
             variable=self.pref_dark_mode_var,
             command=self.on_dark_mode_toggle,
-        ).pack(anchor=tk.W, pady=4)
+        ).pack(anchor=tk.W, pady=(0, GAP))
 
-        logging_row = ttk.Frame(parent)
-        logging_row.pack(fill=tk.X, pady=(10, 0))
-        ttk.Label(logging_row, text="Logging Level:").pack(side=tk.LEFT, padx=(0, 10))
+        choices_frame = ttk.Frame(parent)
+        choices_frame.pack(fill=tk.X, pady=(GAP, 0))
+
+        ttk.Label(choices_frame, text="Logging level:").grid(
+            row=0, column=0, sticky=tk.W, padx=(0, GAP_WIDE), pady=(0, GAP)
+        )
         logging_combobox = ttk.Combobox(
-            logging_row,
+            choices_frame,
             textvariable=self.pref_logging_level_var,
             values=list(defaults.LOGGING_LEVELS.keys()),
             state="readonly",
-            width=10,
+            width=28,
         )
-        logging_combobox.pack(side=tk.LEFT)
+        logging_combobox.grid(row=0, column=1, sticky=tk.W, pady=(0, GAP))
         logging_combobox.bind("<<ComboboxSelected>>", lambda _event: self.on_general_change())
 
-        collision_row = ttk.Frame(parent)
-        collision_row.pack(fill=tk.X, pady=(10, 0))
-        ttk.Label(collision_row, text="Path collision policy:").pack(side=tk.LEFT, padx=(0, 10))
+        ttk.Label(choices_frame, text="Path collision policy:").grid(
+            row=1, column=0, sticky=tk.W, padx=(0, GAP_WIDE)
+        )
         collision_combobox = ttk.Combobox(
-            collision_row,
+            choices_frame,
             textvariable=self.pref_collision_policy_var,
             values=list(defaults.COLLISION_POLICY_LABELS.values()),
             state="readonly",
             width=28,
         )
-        collision_combobox.pack(side=tk.LEFT)
+        collision_combobox.grid(row=1, column=1, sticky=tk.W)
         collision_combobox.bind("<<ComboboxSelected>>", lambda _event: self.on_general_change())
 
     def _build_file_types_tab(self, parent: ttk.Frame) -> None:
@@ -133,17 +142,23 @@ class PreferencesPanel:
         filetype_notebook.pack(fill=tk.BOTH, expand=True)
 
         for media_type in MEDIA_TYPES:
-            frame = ttk.Frame(filetype_notebook, padding=10)
+            frame = ttk.Frame(filetype_notebook, padding=PANEL_PADDING)
             filetype_notebook.add(frame, text=MEDIA_TYPE_TAB_LABELS[media_type])
             ttk.Label(
                 frame,
                 text=f"Extensions for {media_type} files (one per line):",
                 wraplength=500,
-            ).pack(anchor=tk.W, pady=(0, 5))
+            ).pack(anchor=tk.W, pady=(0, GAP))
+
+            ttk.Button(
+                frame,
+                text="Reset to Default",
+                command=lambda mt=media_type: self.reset_extensions_to_default(mt),
+            ).pack(anchor=tk.E, side=tk.BOTTOM, pady=(GAP, 0))
 
             text_frame = ttk.Frame(frame)
             text_frame.pack(fill=tk.BOTH, expand=True)
-            text_widget = tk.Text(text_frame, height=10)
+            text_widget = tk.Text(text_frame, height=EXTENSION_LIST_MIN_LINES, padx=GAP, pady=GAP)
             scrollbar = ttk.Scrollbar(
                 text_frame, orient="vertical", command=text_widget.yview
             )
@@ -158,12 +173,6 @@ class PreferencesPanel:
                 ),
             )
             self.pref_extension_texts[media_type] = text_widget
-
-            ttk.Button(
-                frame,
-                text="Reset to Default",
-                command=lambda mt=media_type: self.reset_extensions_to_default(mt),
-            ).pack(anchor=tk.E, pady=5)
 
     def read_settings(self, settings: Settings) -> None:
         """Read the preferences slice into *settings* from the panel controls.

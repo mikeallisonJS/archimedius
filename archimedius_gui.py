@@ -44,10 +44,27 @@ from collision_dialog import CollisionPromptDialog
 from gui.extension_filter_panel import ExtensionFilterPanel
 from gui.preferences_panel import PreferencesPanel
 from gui.preview_panel import PreviewPanel
+from gui.scrollable_frame import ScrollableFrame
 from gui.template_panel import TemplatePanel
+from gui.theme import (
+    GAP,
+    GAP_TIGHT,
+    GAP_WIDE,
+    PANEL_PADDING,
+    PRIMARY_ACTION,
+    SECTION_GAP,
+    WINDOW_PADDING,
+    DIALOG_PADDING,
+    apply_tree_row_height,
+    scaled_font,
+    style_stock_widgets,
+)
 from help_dialog import HelpDialog
 
 logger = logging.getLogger("Archimedius")
+
+MINIMUM_WINDOW_WIDTH = 800
+MINIMUM_WINDOW_HEIGHT = 800
 
 
 class ArchimediusGUI:
@@ -57,23 +74,24 @@ class ArchimediusGUI:
         self.root = root
         self.root.title(defaults.APP_NAME)
         self.root.geometry(defaults.DEFAULT_WINDOW_SIZES["main_window"])
-        self.root.minsize(800, 800)
         
         self.run_state = RunState()
 
         self.settings = default_settings()
         sync_gui_from_settings(self, self.settings)
+        style_stock_widgets()
         self.style = Style()
         
         self.config_file = settings_path()
         
-        self.main_frame = ttk.Frame(self.root, padding=10)
+        self.main_frame = ttk.Frame(self.root, padding=WINDOW_PADDING)
         self.main_frame.pack(fill=tk.BOTH, expand=True)
         
         self._create_menu()
         
         self._create_widgets()
         self.apply_theme(self.dark_mode)
+        self._keep_window_large_enough_for_content()
         
         self.log_window = LogWindow(self.root, logger)
         
@@ -106,6 +124,7 @@ class ArchimediusGUI:
 
         try:
             self.style.theme_use(theme_name)
+            apply_tree_row_height(self.style)
 
             menu_colors = defaults.LIGHT_MENU_COLORS
 
@@ -153,87 +172,100 @@ class ArchimediusGUI:
         self.help_menu.add_separator()
         self.help_menu.add_command(label="About", command=self._show_about)
 
+    def _keep_window_large_enough_for_content(self):
+        self.root.update_idletasks()
+        self.root.minsize(
+            max(MINIMUM_WINDOW_WIDTH, self.root.winfo_reqwidth()),
+            max(MINIMUM_WINDOW_HEIGHT, self.root.winfo_reqheight()),
+        )
+
     def _create_widgets(self):
         self._create_bottom_bar()
         self._create_top_section()
 
     def _create_bottom_bar(self):
         bottom_frame = ttk.Frame(self.main_frame)
-        bottom_frame.pack(fill=tk.X, side=tk.BOTTOM, pady=2)
-        
-        bottom_frame.pack_propagate(False)
-        bottom_frame.configure(height=150)
-        
-        progress_frame = ttk.LabelFrame(bottom_frame, text="Progress", padding=5)
-        progress_frame.pack(fill=tk.X, pady=2)
+        bottom_frame.pack(fill=tk.X, side=tk.BOTTOM)
+
+        self.status_var = tk.StringVar()
+        self.status_var.set("Ready")
+
+        status_label = ttk.Label(bottom_frame, textvariable=self.status_var, anchor=tk.W)
+        status_label.pack(fill=tk.X, side=tk.BOTTOM, pady=(GAP, 0))
+        ttk.Separator(bottom_frame, orient=tk.HORIZONTAL).pack(
+            fill=tk.X, side=tk.BOTTOM, pady=(GAP_WIDE, 0)
+        )
+
+        progress_frame = ttk.LabelFrame(bottom_frame, text="Progress", padding=PANEL_PADDING)
+        progress_frame.pack(fill=tk.X)
 
         self.progress_var = tk.DoubleVar()
         self.progress_bar = ttk.Progressbar(progress_frame, variable=self.progress_var, maximum=100)
-        self.progress_bar.pack(fill=tk.X, pady=2)
-        
-        status_frame = ttk.Frame(bottom_frame)
-        status_frame.pack(fill=tk.X, side=tk.BOTTOM, pady=2)
-        
-        self.status_var = tk.StringVar()
-        self.status_var.set("Ready")
-        
-        status_label = ttk.Label(status_frame, textvariable=self.status_var, anchor=tk.W)
-        status_label.pack(side=tk.LEFT, padx=5)
+        self.progress_bar.pack(fill=tk.X)
 
         self.file_var = tk.StringVar(value="")
         file_label = ttk.Label(progress_frame, textvariable=self.file_var)
-        file_label.pack(anchor=tk.W)
+        file_label.pack(anchor=tk.W, pady=(GAP, 0))
 
         buttons_frame = ttk.Frame(bottom_frame)
-        buttons_frame.pack(fill=tk.X, pady=3)
+        buttons_frame.pack(fill=tk.X, pady=(GAP_WIDE, 0))
 
         self.copy_button = ttk.Button(
-            buttons_frame, text="Copy All", command=lambda: self._start_organization("copy")
+            buttons_frame,
+            text="Copy All",
+            command=lambda: self._start_organization("copy"),
+            bootstyle=PRIMARY_ACTION,
         )
-        self.copy_button.pack(side=tk.LEFT, padx=5)
+        self.copy_button.pack(side=tk.LEFT)
 
         self.move_button = ttk.Button(
             buttons_frame, text="Move All", command=lambda: self._start_organization("move")
         )
-        self.move_button.pack(side=tk.LEFT, padx=5)
+        self.move_button.pack(side=tk.LEFT, padx=(GAP, 0))
 
         self.stop_button = ttk.Button(
             buttons_frame, text="Stop", command=self._stop_organization, state=tk.DISABLED
         )
-        self.stop_button.pack(side=tk.LEFT, padx=5)
+        self.stop_button.pack(side=tk.LEFT, padx=(GAP, 0))
 
     def _create_top_section(self):
         top_frame = ttk.Frame(self.main_frame)
-        top_frame.pack(fill=tk.BOTH, expand=True, pady=2, side=tk.TOP)
-        
-        directories_frame = ttk.Frame(top_frame)
-        directories_frame.pack(fill=tk.X, pady=2)
+        top_frame.pack(fill=tk.BOTH, expand=True, side=tk.TOP)
 
-        self.source_frame = ttk.LabelFrame(directories_frame, text="Source Directory", padding=5)
-        self.source_frame.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 5))
-        
+        directories_frame = ttk.Frame(top_frame)
+        directories_frame.pack(fill=tk.X)
+        directories_frame.columnconfigure(0, weight=1, uniform="directory")
+        directories_frame.columnconfigure(1, weight=1, uniform="directory")
+
+        self.source_frame = ttk.LabelFrame(
+            directories_frame, text="Source Directory", padding=PANEL_PADDING
+        )
+        self.source_frame.grid(row=0, column=0, sticky=tk.EW, padx=(0, GAP_TIGHT))
+
         self.source_entry = ttk.Entry(self.source_frame)
-        self.source_entry.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 5))
-        
+        self.source_entry.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, GAP))
+
         source_button = ttk.Button(self.source_frame, text="Browse...", command=self._browse_source)
         source_button.pack(side=tk.RIGHT)
 
-        self.output_frame = ttk.LabelFrame(directories_frame, text="Output Directory", padding=5)
-        self.output_frame.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(5, 0))
+        self.output_frame = ttk.LabelFrame(
+            directories_frame, text="Output Directory", padding=PANEL_PADDING
+        )
+        self.output_frame.grid(row=0, column=1, sticky=tk.EW, padx=(GAP_TIGHT, 0))
 
         self.output_entry = ttk.Entry(self.output_frame)
-        self.output_entry.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 5))
+        self.output_entry.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, GAP))
 
         output_button = ttk.Button(self.output_frame, text="Browse...", command=self._browse_output)
         output_button.pack(side=tk.RIGHT)
-        
-        content_tabs = ttk.Notebook(top_frame)
-        content_tabs.pack(fill=tk.BOTH, expand=True, pady=2)
 
-        file_types_tab = ttk.Frame(content_tabs, padding=5)
-        templates_tab = ttk.Frame(content_tabs, padding=5)
-        preview_tab = ttk.Frame(content_tabs, padding=5)
-        preferences_tab = ttk.Frame(content_tabs, padding=10)
+        content_tabs = ttk.Notebook(top_frame)
+        content_tabs.pack(fill=tk.BOTH, expand=True, pady=(GAP_WIDE, GAP_WIDE))
+
+        file_types_tab = ttk.Frame(content_tabs, padding=WINDOW_PADDING)
+        templates_tab = ttk.Frame(content_tabs, padding=WINDOW_PADDING)
+        preview_tab = ttk.Frame(content_tabs, padding=WINDOW_PADDING)
+        preferences_tab = ttk.Frame(content_tabs, padding=WINDOW_PADDING)
 
         content_tabs.add(preview_tab, text="Preview")
         content_tabs.add(templates_tab, text="Organization Templates")
@@ -493,49 +525,21 @@ class ArchimediusGUI:
         x = (help_window.winfo_screenwidth() // 2) - (width // 2)
         y = (help_window.winfo_screenheight() // 2) - (height // 2)
         help_window.geometry(f"{width}x{height}+{x}+{y}")
-        
-        scroll_container = ttk.Frame(help_window)
+
+        scroll_container = ScrollableFrame(help_window, padding=DIALOG_PADDING)
         scroll_container.pack(fill=tk.BOTH, expand=True)
+        content_frame = scroll_container.body
 
-        canvas = tk.Canvas(scroll_container, highlightthickness=0, borderwidth=0)
-        scrollbar = ttk.Scrollbar(
-            scroll_container, orient="vertical", command=canvas.yview
-        )
-        canvas.configure(yscrollcommand=scrollbar.set)
-        canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
-        scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
-
-        content_frame = ttk.Frame(canvas, padding=20)
-        content_window = canvas.create_window((0, 0), window=content_frame, anchor="nw")
-
-        def _sync_scroll_region(_event):
-            canvas.configure(scrollregion=canvas.bbox("all"))
-
-        def _sync_content_width(event):
-            canvas.itemconfigure(content_window, width=event.width)
-
-        content_frame.bind("<Configure>", _sync_scroll_region)
-        canvas.bind("<Configure>", _sync_content_width)
-
-        def _on_mousewheel(event):
-            canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
-
-        canvas.bind_all("<MouseWheel>", _on_mousewheel)
-        help_window.bind(
-            "<Destroy>",
-            lambda _event: canvas.unbind_all("<MouseWheel>"),
-        )
-        
         title_label = ttk.Label(
-            content_frame, text="Available Placeholders", font=("TkDefaultFont", 14, "bold")
+            content_frame, text="Available Placeholders", font=scaled_font(4, "bold")
         )
-        title_label.pack(pady=(0, 20))
-        
+        title_label.pack(anchor=tk.W, pady=(0, SECTION_GAP))
+
         categories_frame = ttk.Frame(content_frame)
         categories_frame.pack(fill=tk.BOTH, expand=True)
         
-        common_frame = ttk.LabelFrame(categories_frame, text="Common", padding=10)
-        common_frame.pack(fill=tk.X, pady=5)
+        common_frame = ttk.LabelFrame(categories_frame, text="Common", padding=PANEL_PADDING)
+        common_frame.pack(fill=tk.X, pady=(0, GAP_WIDE))
         
         common_placeholders = [
             ("{filename}", "Original filename without extension"),
@@ -549,15 +553,15 @@ class ArchimediusGUI:
         ]
         
         for i, (placeholder, description) in enumerate(common_placeholders):
-            ttk.Label(common_frame, text=placeholder, width=15, anchor=tk.W).grid(
+            ttk.Label(common_frame, text=placeholder, anchor=tk.W).grid(
                 row=i, column=0, sticky=tk.W, padx=5, pady=2
             )
             ttk.Label(common_frame, text=description, anchor=tk.W).grid(
                 row=i, column=1, sticky=tk.W, padx=5, pady=2
             )
         
-        audio_frame = ttk.LabelFrame(categories_frame, text="Audio", padding=10)
-        audio_frame.pack(fill=tk.X, pady=5)
+        audio_frame = ttk.LabelFrame(categories_frame, text="Audio", padding=PANEL_PADDING)
+        audio_frame.pack(fill=tk.X, pady=(0, GAP_WIDE))
         
         audio_placeholders = [
             ("{title}", "Song title"),
@@ -578,8 +582,8 @@ class ArchimediusGUI:
                 row=i // 2, column=(i % 2) * 2 + 1, sticky=tk.W, padx=5, pady=2
             )
         
-        image_frame = ttk.LabelFrame(categories_frame, text="Image", padding=10)
-        image_frame.pack(fill=tk.X, pady=5)
+        image_frame = ttk.LabelFrame(categories_frame, text="Image", padding=PANEL_PADDING)
+        image_frame.pack(fill=tk.X, pady=(0, GAP_WIDE))
         
         image_placeholders = [
             ("{width}", "Image width in pixels"),
@@ -598,8 +602,8 @@ class ArchimediusGUI:
                 row=i // 2, column=(i % 2) * 2 + 1, sticky=tk.W, padx=5, pady=2
             )
 
-        ebook_frame = ttk.LabelFrame(categories_frame, text="eBook", padding=10)
-        ebook_frame.pack(fill=tk.X, pady=5)
+        ebook_frame = ttk.LabelFrame(categories_frame, text="eBook", padding=PANEL_PADDING)
+        ebook_frame.pack(fill=tk.X, pady=(0, GAP_WIDE))
 
         ebook_placeholders = [
             ("{title}", "Book title"),
@@ -616,8 +620,8 @@ class ArchimediusGUI:
                 row=i // 2, column=(i % 2) * 2 + 1, sticky=tk.W, padx=5, pady=2
             )
         
-        example_frame = ttk.LabelFrame(content_frame, text="Example Templates", padding=10)
-        example_frame.pack(fill=tk.X, pady=5)
+        example_frame = ttk.LabelFrame(content_frame, text="Example Templates", padding=PANEL_PADDING)
+        example_frame.pack(fill=tk.X)
         
         examples = [
             (
@@ -647,7 +651,7 @@ class ArchimediusGUI:
             )
         
         close_button = ttk.Button(content_frame, text="Close", command=help_window.destroy)
-        close_button.pack(pady=20)
+        close_button.pack(anchor=tk.E, pady=(SECTION_GAP, 0))
 
     def _create_tooltip(self, widget, text):
         def enter(_):
