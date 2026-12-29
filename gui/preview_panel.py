@@ -7,8 +7,14 @@ import tkinter as tk
 from tkinter import ttk
 from typing import TYPE_CHECKING, Any
 
+from gui.theme import GAP, GAP_WIDE
+
 if TYPE_CHECKING:
     from archimedius_gui import ArchimediusGUI
+
+SELECT_COLUMN_WIDTH = 84
+PATH_COLUMN_WIDTH = 320
+PATH_COLUMN_MIN_WIDTH = 160
 
 
 class PreviewPanel:
@@ -23,11 +29,11 @@ class PreviewPanel:
         self.full_preview_count = 0
 
     def build(self, parent: ttk.Frame) -> None:
-        preview_frame = ttk.Frame(parent, padding=5)
-        preview_frame.pack(fill=tk.BOTH, expand=True, pady=2)
+        preview_frame = ttk.Frame(parent)
+        preview_frame.pack(fill=tk.BOTH, expand=True)
 
         self.preview_button_frame = ttk.Frame(preview_frame)
-        self.preview_button_frame.pack(fill=tk.X, pady=(0, 5))
+        self.preview_button_frame.pack(fill=tk.X, pady=(0, GAP_WIDE))
 
         buttons = [
             ("Analyze", self.app._generate_preview, "Refresh the preview based on current settings"),
@@ -44,13 +50,15 @@ class PreviewPanel:
             ("Select All", self.select_all_files, "Select all files in the preview"),
             ("Deselect All", self.deselect_all_files, "Deselect all files in the preview"),
         ]
-        for label, command, tooltip in buttons:
+        for index, (label, command, tooltip) in enumerate(buttons):
             button = ttk.Button(self.preview_button_frame, text=label, command=command)
-            button.pack(side=tk.LEFT, padx=5)
+            button.pack(side=tk.LEFT, padx=(0 if index == 0 else GAP, 0))
             self.app._create_tooltip(button, tooltip)
 
         preview_container = ttk.Frame(preview_frame)
         preview_container.pack(fill=tk.BOTH, expand=True)
+        preview_container.columnconfigure(0, weight=1)
+        preview_container.rowconfigure(0, weight=1)
 
         self.preview_tree = ttk.Treeview(
             preview_container,
@@ -58,15 +66,25 @@ class PreviewPanel:
             show="headings",
             selectmode="extended",
         )
-        self.preview_tree.heading("selected", text="Select ☑")
-        self.preview_tree.heading("source", text="Source Path")
-        self.preview_tree.heading("destination", text="Destination Path")
+        self.preview_tree.heading("selected", text="Select ☑", anchor=tk.CENTER)
+        self.preview_tree.heading("source", text="Source Path", anchor=tk.W)
+        self.preview_tree.heading("destination", text="Destination Path", anchor=tk.W)
 
-        preview_container.update_idletasks()
-        width = preview_container.winfo_width()
-        self.preview_tree.column("selected", width=60, stretch=False)
-        self.preview_tree.column("source", width=(width - 60) // 2, stretch=True)
-        self.preview_tree.column("destination", width=(width - 60) // 2, stretch=True)
+        self.preview_tree.column(
+            "selected",
+            width=SELECT_COLUMN_WIDTH,
+            minwidth=SELECT_COLUMN_WIDTH,
+            stretch=False,
+            anchor=tk.CENTER,
+        )
+        for path_column in ("source", "destination"):
+            self.preview_tree.column(
+                path_column,
+                width=PATH_COLUMN_WIDTH,
+                minwidth=PATH_COLUMN_MIN_WIDTH,
+                stretch=True,
+                anchor=tk.W,
+            )
 
         self.preview_tree.bind("<ButtonRelease-1>", self.toggle_selection)
         self.preview_tree.bind("<Double-1>", self.toggle_selection)
@@ -74,12 +92,12 @@ class PreviewPanel:
         scrollbar_y = ttk.Scrollbar(
             preview_container, orient="vertical", command=self.preview_tree.yview
         )
-        scrollbar_y.pack(side=tk.RIGHT, fill=tk.Y)
         scrollbar_x = ttk.Scrollbar(
             preview_container, orient="horizontal", command=self.preview_tree.xview
         )
-        scrollbar_x.pack(side=tk.BOTTOM, fill=tk.X)
-        self.preview_tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        self.preview_tree.grid(row=0, column=0, sticky=tk.NSEW)
+        scrollbar_y.grid(row=0, column=1, sticky=tk.NS)
+        scrollbar_x.grid(row=1, column=0, sticky=tk.EW)
         self.preview_tree.configure(
             yscrollcommand=scrollbar_y.set,
             xscrollcommand=scrollbar_x.set,

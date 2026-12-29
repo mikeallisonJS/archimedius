@@ -9,6 +9,8 @@ from typing import TYPE_CHECKING
 from gui.media_type_config import MEDIA_TYPE_SECTIONS
 from settings import MEDIA_TYPES
 
+from gui.theme import GAP, GAP_TIGHT, GAP_WIDE, PANEL_PADDING
+
 if TYPE_CHECKING:
     from archimedius_gui import ArchimediusGUI
     from settings import Settings
@@ -28,7 +30,7 @@ class ExtensionFilterPanel:
     def build(self, parent: ttk.Frame) -> None:
         """Create extension filter widgets inside *parent*."""
         self.file_types_frame = ttk.Frame(parent)
-        self.file_types_frame.pack(fill=tk.X, pady=2)
+        self.file_types_frame.pack(fill=tk.X)
         self._build_media_type_sections(self.settings_supported_extensions())
 
     def settings_supported_extensions(self) -> dict[str, list[str]]:
@@ -45,9 +47,17 @@ class ExtensionFilterPanel:
         current_selections = current_selections or {}
         current_all_selections = current_all_selections or {}
 
-        for media_type, frame_title, all_label in MEDIA_TYPE_SECTIONS:
-            type_frame = ttk.LabelFrame(self.file_types_frame, text=frame_title)
-            type_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=5)
+        for column, (media_type, frame_title, all_label) in enumerate(MEDIA_TYPE_SECTIONS):
+            self.file_types_frame.columnconfigure(column, weight=1, uniform="media_type")
+            type_frame = ttk.LabelFrame(
+                self.file_types_frame, text=frame_title, padding=PANEL_PADDING
+            )
+            type_frame.grid(
+                row=0,
+                column=column,
+                sticky=tk.NSEW,
+                padx=(0 if column == 0 else GAP, 0),
+            )
 
             all_selected = current_all_selections.get(media_type, True)
             all_var = tk.BooleanVar(value=all_selected)
@@ -60,7 +70,7 @@ class ExtensionFilterPanel:
             ).pack(anchor=tk.W)
 
             extensions_frame = ttk.Frame(type_frame)
-            extensions_frame.pack(fill=tk.X, padx=10)
+            extensions_frame.pack(fill=tk.X, padx=(GAP_WIDE, 0), pady=(GAP_TIGHT, 0))
 
             self.extension_vars[media_type] = {}
             for index, ext in enumerate(supported_extensions[media_type]):
@@ -72,7 +82,13 @@ class ExtensionFilterPanel:
                     text=ext.lstrip("."),
                     variable=var,
                     command=self.update_selection,
-                ).grid(row=index // 2, column=index % 2, sticky=tk.W, padx=5)
+                ).grid(
+                    row=index // 2,
+                    column=index % 2,
+                    sticky=tk.W,
+                    padx=(0, GAP_WIDE),
+                    pady=GAP_TIGHT,
+                )
 
     def refresh(self) -> None:
         """Rebuild checkboxes from current supported extensions."""

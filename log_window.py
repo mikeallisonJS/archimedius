@@ -9,6 +9,7 @@ from tkinter import ttk, messagebox
 import logging
 
 import defaults
+from gui.theme import GAP, WINDOW_PADDING
 
 class LogWindow:
     """Separate window for displaying logs."""
@@ -23,21 +24,27 @@ class LogWindow:
         
         self.window.protocol("WM_DELETE_WINDOW", self.hide)
         
-        main_frame = ttk.Frame(self.window)
+        button_frame = ttk.Frame(
+            self.window, padding=(WINDOW_PADDING, GAP, WINDOW_PADDING, WINDOW_PADDING)
+        )
+        button_frame.pack(fill=tk.X, side=tk.BOTTOM)
+
+        main_frame = ttk.Frame(
+            self.window, padding=(WINDOW_PADDING, WINDOW_PADDING, WINDOW_PADDING, 0)
+        )
         main_frame.pack(fill=tk.BOTH, expand=True)
-        
-        self.log_text = tk.Text(main_frame, wrap=tk.WORD)
-        self.log_text.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
-        
-        scrollbar = ttk.Scrollbar(main_frame, command=self.log_text.yview)
+
+        scrollbar = ttk.Scrollbar(main_frame)
         scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+
+        self.log_text = tk.Text(main_frame, wrap=tk.WORD, padx=GAP, pady=GAP)
+        self.log_text.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+
+        scrollbar.config(command=self.log_text.yview)
         self.log_text.config(yscrollcommand=scrollbar.set)
-        
-        button_frame = ttk.Frame(self.window)
-        button_frame.pack(fill=tk.X, pady=5, padx=5)
-        
+
         shortcut_label = ttk.Label(button_frame, text="Shortcut: Ctrl+L")
-        shortcut_label.pack(side=tk.LEFT, padx=5)
+        shortcut_label.pack(side=tk.LEFT)
         
         clear_button = ttk.Button(
             button_frame, text="Clear Logs", command=self.clear_logs

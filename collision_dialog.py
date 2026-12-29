@@ -10,6 +10,16 @@ from pathlib import Path
 from tkinter import ttk
 
 import defaults
+from gui.theme import (
+    DIALOG_PADDING,
+    GAP,
+    GAP_TIGHT,
+    SECTION_GAP,
+    center_on_screen,
+    scaled_font,
+)
+
+MESSAGE_WRAP_WIDTH = 520
 
 
 class CollisionPromptDialog:
@@ -31,68 +41,63 @@ class CollisionPromptDialog:
         self.window.grab_set()
         self.window.resizable(False, False)
 
-        main_frame = ttk.Frame(self.window, padding=12)
+        main_frame = ttk.Frame(self.window, padding=DIALOG_PADDING)
         main_frame.pack(fill=tk.BOTH, expand=True)
 
         ttk.Label(
             main_frame,
             text="A file already exists at the destination path:",
-            wraplength=520,
+            wraplength=MESSAGE_WRAP_WIDTH,
         ).pack(anchor=tk.W)
 
         ttk.Label(
             main_frame,
             text=str(destination_path),
-            font=("TkDefaultFont", 9, "bold"),
-            wraplength=520,
-        ).pack(anchor=tk.W, pady=(4, 8))
+            font=scaled_font(0, "bold"),
+            wraplength=MESSAGE_WRAP_WIDTH,
+        ).pack(anchor=tk.W, pady=(GAP_TIGHT, GAP))
 
         ttk.Label(
             main_frame,
             text=f"Source file: {source_path}",
-            wraplength=520,
-        ).pack(anchor=tk.W, pady=(0, 12))
+            wraplength=MESSAGE_WRAP_WIDTH,
+        ).pack(anchor=tk.W, pady=(0, SECTION_GAP))
 
         ttk.Label(
             main_frame,
             text="How should Archimedius handle this collision?",
-            wraplength=520,
-        ).pack(anchor=tk.W, pady=(0, 8))
+            wraplength=MESSAGE_WRAP_WIDTH,
+        ).pack(anchor=tk.W, pady=(0, GAP))
+
+        ttk.Checkbutton(
+            main_frame,
+            text="Apply to all remaining collisions in this run",
+            variable=self._apply_all,
+        ).pack(anchor=tk.W, pady=(0, SECTION_GAP))
 
         button_frame = ttk.Frame(main_frame)
-        button_frame.pack(fill=tk.X, pady=(0, 8))
+        button_frame.pack(fill=tk.X)
 
         ttk.Button(
             button_frame,
             text="Rename",
             command=lambda: self._choose(defaults.COLLISION_POLICY_RENAME),
-        ).pack(side=tk.LEFT, padx=(0, 6))
+        ).pack(side=tk.LEFT, padx=(0, GAP))
         ttk.Button(
             button_frame,
             text="Overwrite",
             command=lambda: self._choose(defaults.COLLISION_POLICY_OVERWRITE),
-        ).pack(side=tk.LEFT, padx=(0, 6))
+        ).pack(side=tk.LEFT, padx=(0, GAP))
         ttk.Button(
             button_frame,
             text="Skip",
             command=lambda: self._choose(defaults.COLLISION_POLICY_SKIP),
         ).pack(side=tk.LEFT)
 
-        ttk.Checkbutton(
-            main_frame,
-            text="Apply to all remaining collisions in this run",
-            variable=self._apply_all,
-        ).pack(anchor=tk.W, pady=(0, 8))
-
         self.window.protocol("WM_DELETE_WINDOW", lambda: self._choose(defaults.COLLISION_POLICY_SKIP))
         self.window.bind("<Escape>", lambda _event: self._choose(defaults.COLLISION_POLICY_SKIP))
 
-        self.window.update_idletasks()
-        width = self.window.winfo_width()
-        height = self.window.winfo_height()
-        x = (self.window.winfo_screenwidth() // 2) - (width // 2)
-        y = (self.window.winfo_screenheight() // 2) - (height // 2)
-        self.window.geometry(f"{width}x{height}+{x}+{y}")
+        center_on_screen(self.window)
 
     def _choose(self, action: str) -> None:
         self._result = (action, self._apply_all.get())
